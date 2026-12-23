@@ -39,12 +39,13 @@
   "keymap.btnOpenHelpTip": "Деяка корисна інформація",
   "keymap.btnOpenCredits": "❣ Титри",
   "keymap.btnOpenCreditsTip": "Список учасників",
-  "keymap.btnClearSearch": "❌",
   "keymap.btnClearSearchTip": "Очистити поле вводу",
   "keymap.btnClearSearchTip2": "Закрити цей екран",
+  "keymap.selectBinding": "Виберіть дію праворуч",
+  "keymap.bound": "Призначено",
+  "keymap.selected": "Вибрано",
+  "keymap.conflict": "Конфлікт",
   "keymap.inpSearchPlaceholder": "Пошук",
-  "keymap.extraKeys": "Додаткові",
-  "keymap.numpad": "Цифрові",
   "keymap.dummy": "",
   "keymap.dummy2": "рядок вище просто для того, щоб дозволити мені швидко створювати рядки шляхом дублювання, тому що я такий ледачий, цей рядок тут, щоб я міг поставити кому в рядку вище... якщо подумати, хіба той факт, що я пишу цей випадковий опис тут, не робить мене менш ледачим? :D"
 }

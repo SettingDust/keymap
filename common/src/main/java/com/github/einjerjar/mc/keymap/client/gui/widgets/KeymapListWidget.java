@@ -35,6 +35,7 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
 
     @Getter
     protected String filterString = "";
+    private String category;
 
     public KeymapListWidget(int itemHeight, int x, int y, int w, int h) {
         super(Math.max(18, itemHeight), x, y, w, h);
@@ -46,7 +47,8 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
         return filteredItemList;
     }
 
-    public KeymapListWidget filterString(String s) {
+    public KeymapListWidget filter(String s, String category) {
+        this.category = category;
         this.filterString = s.trim().toLowerCase();
         updateFilteredList();
         return this;
@@ -55,20 +57,12 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
     @Override
     public void updateFilteredList() {
         filteredItemList.clear();
-        if (filterString.trim().isBlank()) {
-            filteredItemList.addAll(items);
-        } else {
-            for (KeymapListEntry item : items) {
-                List<String> segments = Arrays.stream(filterString.split(" "))
-                        .filter(s -> !s.isBlank())
-                        .toList();
-                long matches = segments.stream()
-                        .filter(s -> item.map.getSearchString().contains(s))
-                        .toList()
-                        .size();
-                if (matches == segments.size()) {
-                    filteredItemList.add(item);
-                }
+        List<String> segments = Arrays.stream(filterString.split(" "))
+                .filter(s -> !s.isBlank()).toList();
+        for (KeymapListEntry item : items) {
+            if (category != null && !category.equals(item.map.getCategory())) continue;
+            if (segments.isEmpty() || segments.stream().allMatch(item.map.getSearchString()::contains)) {
+                filteredItemList.add(item);
             }
         }
         setScrollPos(0);
@@ -275,7 +269,7 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
             String key = combo == null ? map.getTranslatableKey() : combo.toKey().getName();
             KeyPromptRegion icon = map.isAssigned() && key != null ? KeyPromptCatalog.get(key) : null;
             int y = r.midY() - font.lineHeight / 2;
-            int slot = Math.min(48, r.w() / 3);
+            int slot = Math.min(48, r.w() / 4);
             int x = r.x() + slot / 2;
             if (icon != null) {
                 double scale = Math.min(1.0, Math.min((double) slot / icon.width(), (double) r.h() / icon.height()));
@@ -290,7 +284,15 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
             }
             if (combo != null) guiGraphics.drawString(font, "+", r.x() + slot, y, 0xffffff00);
             int offset = slot + 8;
-            String trimmed = font.plainSubstrByWidth(keyString.getString(), Math.max(0, r.w() - offset));
+            int available = Math.max(0, r.w() - offset - 2);
+            String trimmed = keyString.getString();
+            if (font.width(trimmed) > available) {
+                // Keep numbered hotbar slots distinct even in the narrowest column.
+                int end = trimmed.length();
+                while (end > 0 && Character.isDigit(trimmed.charAt(end - 1))) end--;
+                String tail = "…" + trimmed.substring(end);
+                trimmed = font.plainSubstrByWidth(trimmed, Math.max(0, available - font.width(tail))) + tail;
+            }
             guiGraphics.drawString(font, trimmed, r.x() + offset, y, getVariant().text());
         }
     }

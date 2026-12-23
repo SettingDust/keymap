@@ -140,7 +140,9 @@ public abstract class EScreen extends WidgetScreen {
         // if hover and focus is not the same, ignore, else get return
         boolean ret = false;
         if (hoveredWidget != focus && focus != null) {
+            boolean captured = focus instanceof EList<?> list && list.draggingThumb();
             focus.mouseReleased(mouseX, mouseY, button);
+            if (captured) return true;
         }
         if (hoveredWidget != null) {
             ret = hoveredWidget.mouseReleased(mouseX, mouseY, button);
@@ -162,8 +164,12 @@ public abstract class EScreen extends WidgetScreen {
     }
 
     public boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (hoveredWidget == null) return false;
-        return hoveredWidget.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        for (EWidget child : widgets()) {
+            if (child.rect().contains(mouseX, mouseY) && child.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

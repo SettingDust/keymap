@@ -22,7 +22,7 @@ public class VirtualKeyboardWidget extends EWidget {
 
     @Getter
     @Setter
-    protected int gap = 2;
+    protected int gap = 1;
 
     @Setter
     protected SimpleWidgetAction<VirtualKeyboardWidget> onKeyClicked;

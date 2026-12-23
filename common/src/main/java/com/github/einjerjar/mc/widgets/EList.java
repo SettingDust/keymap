@@ -21,7 +21,7 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
     protected final Point<Double> lastClick = new Point<>(0d);
 
     @Getter
-    protected boolean dragging;
+    private boolean draggingThumb;
 
     @Getter
     protected int itemHeight;
@@ -46,7 +46,7 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
 
     protected Minecraft client;
     protected double scrollOffset = 0;
-    protected double lastDrag;
+    private double thumbGrabOffset;
     protected double lastScrollPos;
     protected boolean canDeselectItem = true;
     protected boolean lastClickWasInside = false;
@@ -124,14 +124,25 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
     }
 
     protected T getHoveredItem(double mouseX, double mouseY) {
-        int x = (int) mouseX;
-        int y = (int) mouseY;
+        if (draggingThumb || inScrollbar(mouseX, mouseY)) return null;
+        if (mouseX < left() + padding.x() || mouseX >= contentRight()
+                || mouseY < top() + padding.y() || mouseY >= bottom() - padding.y()) return null;
+        int index = (int) ((mouseY - rowTop(0)) / itemHeight);
+        if (index < 0 || index >= size() || !rowVisible(index)) return null;
+        return filteredItems().get(index);
+    }
 
-        if (!(x >= left() + padding.x() && x <= right() - padding.x())) return null;
-        y -= top() + padding.y() - scrollOffset;
-        int ix = y / itemHeight;
-        if (ix < 0 || ix >= size()) return null;
-        return filteredItems().get(ix);
+    private int contentRight() {
+        return right() - (maxScroll() > 0 ? Math.max(padding.x(), scrollBarWidth) : padding.x());
+    }
+
+    private int rowTop(int index) {
+        return top() + padding.y() + index * itemHeight - (int) scrollOffset;
+    }
+
+    private boolean rowVisible(int index) {
+        int center = rowTop(index) + itemHeight / 2;
+        return center >= top() + padding.y() && center < bottom() - padding.y();
     }
 
     protected int contentHeight() {
@@ -143,10 +154,10 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
     }
 
     protected boolean inScrollbar(double mouseX, double mouseY) {
-        return mouseY >= top() + padding.y()
-                && mouseY <= bottom() - padding.y()
+        return maxScroll() > 0 && mouseY >= top() + padding.y()
+                && mouseY < bottom() - padding.y()
                 && mouseX >= scrollBarX()
-                && mouseX <= scrollBarWidth + scrollBarX();
+                && mouseX < right();
     }
 
     public void setScrollPos(double pos) {
@@ -175,28 +186,29 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
         renderScrollBar(guiGraphics);
     }
 
+    private int trackHeight() {
+        return Math.max(0, rect.h() - 2 * padding.y());
+    }
+
+    private int thumbHeight() {
+        int h = trackHeight();
+        return Math.min(h, Math.max(8, (int) ((double) h * h / Math.max(1, contentHeight()))));
+    }
+
+    private int thumbTop() {
+        return top() + padding.y() + (int) Math.round(scrollOffset / maxScroll() * (trackHeight() - thumbHeight()));
+    }
+
+    private void dragThumb(double mouseY) {
+        int travel = trackHeight() - thumbHeight();
+        if (travel > 0) setScrollPos((mouseY - top() - padding.y() - thumbGrabOffset) / travel * maxScroll());
+    }
+
     protected void renderScrollBar(WidgetGraphics guiGraphics) {
-        int ch = contentHeight();
-        int eh = rect.h() - padding.y() * 2;
-
-        if (ch == 0) return;
-
-        int colScrollBg = 0x88_000000;
-        int colScrollFg = 0x88_ffffff;
-
-        double scroll = (float) eh / ch;
-        if (scroll >= 1) return;
-
-        int scrollTop = (int) (scrollOffset * scroll);
-        int scrollHeight = (int) (eh * scroll);
-
-        int scrollLeft = right() - padding.x();
-        int padTop = top() + padding.y();
-        int actualScrollTop = padTop + scrollTop;
-        int scrollBottom = actualScrollTop + scrollHeight;
-
-        guiGraphics.fill(scrollLeft, padTop, right(), bottom() - padding.y(), colScrollBg);
-        guiGraphics.fill(scrollLeft, actualScrollTop, right(), scrollBottom, colScrollFg);
+        if (maxScroll() <= 0) return;
+        int y = thumbTop();
+        guiGraphics.fill(scrollBarX(), top() + padding.y(), right(), bottom() - padding.y(), 0x88000000);
+        guiGraphics.fill(scrollBarX(), y, right(), y + thumbHeight(), draggingThumb ? 0xffffffff : 0x99ffffff);
     }
 
     protected void renderList(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -205,14 +217,10 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
         if (itemHovered != null) itemHovered.hovered(true);
 
         for (int i = 0; i < size(); i++) {
+            if (!rowVisible(i)) continue;
             T e = filteredItems().get(i);
-            Rect r = new Rect(
-                    left() + padding.x(),
-                    top() + i * itemHeight + padding.y() - ((int) scrollOffset),
-                    rect.w() - padding.x() * 2,
-                    itemHeight);
-
-            if (r.midY() > rect.bottom() - padding.y() || r.midY() < rect.top() + padding.y()) continue;
+            int x = left() + padding.x();
+            Rect r = new Rect(x, rowTop(i), contentRight() - x, itemHeight);
             e.render(guiGraphics, r, partialTick);
         }
     }
@@ -232,6 +240,12 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
 
     @Override
     public boolean onMouseReleased(boolean inside, double mouseX, double mouseY, int button) {
+        if (!lastClickWasInside && inside) return false;
+        lastClickWasInside = false;
+        if (draggingThumb) {
+            draggingThumb = false;
+            return true;
+        }
         if (didDrag) {
             didDrag = false;
             return false;
@@ -250,6 +264,7 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
         if (itemHovered == null) return false;
 
         if (!inside) return false;
+        if (getHoveredItem(lastClick.x(), lastClick.y()) != itemHovered) return false;
         // ghost hover is a pain to deal with, so just refresh everything
         for (T item : items) {
             item.selected(false);
@@ -280,6 +295,16 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
     @Override
     public boolean onMouseClicked(boolean inside, double mouseX, double mouseY, int button) {
         lastClickWasInside = inside;
+        didDrag = false;
+        draggingThumb = inside && button == InputConstants.MOUSE_BUTTON_LEFT && inScrollbar(mouseX, mouseY);
+        if (draggingThumb) {
+            thumbGrabOffset = mouseY - thumbTop();
+            if (thumbGrabOffset < 0 || thumbGrabOffset >= thumbHeight()) {
+                thumbGrabOffset = thumbHeight() / 2.0;
+                dragThumb(mouseY);
+            }
+            return true;
+        }
         lastClick.setXY(mouseX, mouseY);
         lastScrollPos = scrollOffset;
         if (!inside) {
@@ -291,6 +316,11 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
     @Override
     protected boolean onMouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (!lastClickWasInside) return false;
+        if (draggingThumb) {
+            dragThumb(mouseY);
+            return true;
+        }
+        if (!didDrag && Math.abs(mouseY - lastClick.y()) < 3) return true;
         didDrag = true;
         setScrollPos(lastScrollPos - (mouseY - lastClick.y()));
         return true;

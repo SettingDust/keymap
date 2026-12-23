@@ -127,6 +127,7 @@ public abstract class EWidget implements WidgetRenderer, Tooltipped {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        hovered = isMouseOver(mouseX, mouseY);
         if (!hovered) {
             active = false;
             onMouseClicked(false, mouseX, mouseY, button);
@@ -145,6 +146,7 @@ public abstract class EWidget implements WidgetRenderer, Tooltipped {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         this.active = false;
+        hovered = isMouseOver(mouseX, mouseY);
         if (!hovered) {
             onMouseReleased(false, mouseX, mouseY, button);
             return false;

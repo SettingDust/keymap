@@ -441,11 +441,11 @@
       },
       {
         "row": [
-          {
-            "name": "Other Mouse",
-            "code": -2,
-            "width": 54
-          }
+          { "name": "M4", "code": 3, "width": 4 },
+          { "name": "M5", "code": 4, "width": 4 },
+          { "name": "M6", "code": 5, "width": 4 },
+          { "name": "M7", "code": 6, "width": 4 },
+          { "name": "M8", "code": 7, "width": 4 }
         ]
       }
     ],

@@ -33,12 +33,13 @@
   "keymap.btnOpenLayoutsTip": "打开布局选择屏幕",
   "keymap.btnOpenHelp": "? 帮助",
   "keymap.btnOpenHelpTip": "一些有用的信息",
-  "keymap.btnClearSearch": "❌",
   "keymap.btnClearSearchTip": "清除当前搜索输入",
   "keymap.btnClearSearchTip2": "关闭此屏幕",
+  "keymap.selectBinding": "在右侧选择要修改的操作",
+  "keymap.bound": "已绑定",
+  "keymap.selected": "当前选择",
+  "keymap.conflict": "冲突",
   "keymap.inpSearchPlaceholder": "搜索",
-  "keymap.extraKeys": "辅助键",
-  "keymap.numpad": "数字区",
   "keymap.dummy": "",
   "keymap.dummy2": "上面的行只是为了让我通过复制快速创建行，因为我那么懒惰，这一行在这里，所以我仍然可以在上面的行上有一个逗号......想来想去，我在这里写这个随机描述，是不是让我不那么懒惰了？:D"
 }
