@@ -2,7 +2,6 @@ package com.github.einjerjar.mc.keymap.keys.layout;
 
 import com.github.einjerjar.mc.keymap.Keymap;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,14 +9,10 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.io.IOException;
-import java.net.URI;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
-import java.util.stream.Stream;
 
 /**
  * Layout instance, and Registry of layouts for the mod
@@ -68,11 +63,11 @@ public class KeyLayout {
      * @param layout The layout to register
      */
     public static void registerLayout(KeyLayout layout) {
-        layouts.put(layout.meta.code, layout);
         updateMouseKeys(layout.keys.mouse());
         updateMouseKeys(layout.keys.basic());
         updateMouseKeys(layout.keys.numpad());
         updateMouseKeys(layout.keys.extra());
+        layouts.put(Objects.requireNonNull(layout.meta.code), layout);
     }
 
     /**
@@ -94,63 +89,30 @@ public class KeyLayout {
      * Loads all the predefined layouts from the mod
      */
     public static void loadKeys() {
-        layouts.clear();
-
-        GsonBuilder builder = new GsonBuilder().setPrettyPrinting();
-        Gson gson = builder.create();
-        ClassLoader loader = KeyLayout.class.getClassLoader();
-        Stream<Path> files = null;
-        FileSystem fs;
-
-        try {
-            Keymap.logger().warn(loader.getResource("/"));
-            Keymap.logger().warn(loader.getResource(LAYOUT_ROOT));
-            URI layoutUri = Objects.requireNonNull(
-                    Objects.requireNonNull(loader.getResource(LAYOUT_ROOT)).toURI());
-            Keymap.logger().warn("Keymap layout stream: {}", layoutUri);
-            Keymap.logger().warn("Keymap layout stream scheme: {}", layoutUri.getScheme());
-            Path path;
-            if (layoutUri.getScheme().equals("jar")) {
-                fs = getFileSystem(layoutUri);
-                path = fs.getPath(LAYOUT_ROOT);
-            } else {
-                path = Path.of(layoutUri);
-            }
-
-            files = Files.walk(path, 1);
-
-            for (Iterator<Path> it = files.iterator(); it.hasNext(); ) {
-                Path p = it.next();
-                if (!p.getFileName().toString().endsWith(".json")) continue;
-                tryLoadLayout(gson, p);
-            }
-        } catch (Exception e) {
-            Keymap.logger().error(e.getMessage());
-            e.printStackTrace();
-        } finally {
-            if (files != null) files.close();
+        Set<String> names = new LinkedHashSet<>();
+        names.add("en_us.json");
+        try (var index = resource("layouts.index")) {
+            index.lines().filter(name -> name.endsWith(".json")).forEach(names::add);
+        } catch (Exception error) {
+            Keymap.logger().warn("Cannot read layout index", error);
         }
+
+        Gson gson = new Gson();
+        for (String name : names) {
+            try (var reader = resource(name)) {
+                registerLayout(gson.fromJson(reader, KeyLayout.class));
+            } catch (Exception error) {
+                Keymap.logger().warn("Cannot load keyboard layout {}", name, error);
+            }
+        }
+        layoutDefault = getLayoutWithCode("en_us");
+        layouts.putIfAbsent(layoutDefault.meta.code, layoutDefault);
     }
 
-    private static void tryLoadLayout(Gson gson, Path p) {
-        try (var reader = Files.newBufferedReader(p, StandardCharsets.UTF_8)) {
-            registerLayout(gson.fromJson(reader, KeyLayout.class));
-        } catch (Exception e) {
-            Keymap.logger().warn("Can't load {} ; {}", p.getFileName(), e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    private static FileSystem getFileSystem(URI layoutUri) throws IOException {
-        FileSystem fs;
-        try {
-            fs = FileSystems.getFileSystem(layoutUri);
-            Keymap.logger().info("GET_FS");
-        } catch (Exception e) {
-            fs = FileSystems.newFileSystem(layoutUri, Collections.emptyMap());
-            Keymap.logger().info("NEW_FS");
-        }
-        return fs;
+    private static BufferedReader resource(String name) throws IOException {
+        var stream = KeyLayout.class.getResourceAsStream("/" + LAYOUT_ROOT + "/" + name);
+        if (stream == null) throw new IOException("Missing layout resource " + name);
+        return new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
     }
 
     /**
@@ -171,11 +133,13 @@ public class KeyLayout {
      * @return The chosen layout, or english if not found
      */
     public static KeyLayout getLayoutWithCode(String code) {
-        if (layouts.containsKey(code)) {
-            return layouts.get(code);
-        } else {
-            Keymap.logger().warn("Cannot find layout for [{}], defaulting to en_us", code);
-            return layouts.get("en_us");
+        if (code != null && layouts.containsKey(code)) return layouts.get(code);
+        Keymap.logger().warn("Cannot find layout for [{}], defaulting to en_us", code);
+        if (layouts.containsKey("en_us")) return layouts.get("en_us");
+        if (!layouts.isEmpty()) return layouts.values().iterator().next();
+        if (layoutDefault == null) {
+            layoutDefault = new KeyLayout(new KeyMeta("Keymap", "English (US)", "en_us"), new Keys());
         }
+        return layoutDefault;
     }
 }

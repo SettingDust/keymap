@@ -51,25 +51,36 @@ public class KeymapConfig {
         return instance;
     }
 
-    public static void save() {
-        try (FileWriter writer = new FileWriter(cfgFile())) {
+    public static synchronized void save() {
+        File target = cfgFile();
+        File temporary = new File(target.getPath() + ".tmp");
+        try (FileWriter writer = new FileWriter(temporary)) {
             gson.toJson(instance(), writer);
         } catch (Exception e) {
             Keymap.logger().error("!! Cant save config !!");
+            e.printStackTrace();
+            return;
+        }
+        try {
+            java.nio.file.Files.move(temporary.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.io.IOException e) {
+            Keymap.logger().error("!! Cant replace config atomically !!");
             e.printStackTrace();
         }
     }
 
     public static void load() {
         try (FileReader reader = new FileReader(cfgFile())) {
-            instance = gson.fromJson(reader, KeymapConfig.class);
+            KeymapConfig loaded = gson.fromJson(reader, KeymapConfig.class);
+            instance = loaded == null ? new KeymapConfig() : loaded;
         } catch (FileNotFoundException e) {
             Keymap.logger().warn("!! Config not found, using default settings !!");
+            instance = new KeymapConfig();
             save();
         } catch (Exception e) {
             Keymap.logger().warn("!! Cant read config, using default settings !!");
-            e.printStackTrace();
-            save();
+            Keymap.logger().debug("Configuration parse failure", e);
+            instance = new KeymapConfig();
         }
     }
 

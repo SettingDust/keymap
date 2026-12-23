@@ -10,7 +10,7 @@ import com.github.einjerjar.mc.keymap.keys.wrappers.keys.KeyHolder;
 import com.github.einjerjar.mc.keymap.keys.wrappers.keys.VanillaKeymap;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import com.google.common.collect.ImmutableBiMap;
+import com.google.common.collect.Maps;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -21,8 +21,6 @@ import net.minecraft.client.KeyMapping;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.lang.reflect.Type;
 import java.util.*;
@@ -68,6 +66,7 @@ public class KeymapRegistry {
      * Whether the load function has been run
      */
     protected static boolean loaded = false;
+    private static final BiMap<KeyMapping, KeyComboData> view = Maps.unmodifiableBiMap(bindMap);
 
     private KeymapRegistry() {}
 
@@ -84,7 +83,7 @@ public class KeymapRegistry {
      * @return Immutable reference to the registry
      */
     public static BiMap<KeyMapping, KeyComboData> bindMap() {
-        return ImmutableBiMap.copyOf(bindMap);
+        return view;
     }
 
     /**
@@ -108,42 +107,56 @@ public class KeymapRegistry {
      */
     public static synchronized void load(boolean force) {
         if (loaded && !force) return;
-        try (FileReader reader = new FileReader(cfgFile())) {
-            bindMapKey = gson.fromJson(reader, TYPE_BIND_MAP_KEY);
-            Set<String> keys = bindMapKey.keySet();
+        Map<String, KeyComboData> saved;
+        try (var reader = java.nio.file.Files.newBufferedReader(cfgFile().toPath())) {
+            saved = Objects.requireNonNull(gson.fromJson(reader, TYPE_BIND_MAP_KEY), "Empty bindings file");
+            if (saved.containsValue(null)) throw new IllegalArgumentException("Null key combination");
+        } catch (java.nio.file.NoSuchFileException missing) {
+            saved = new HashMap<>();
+        } catch (Exception error) {
+            loaded = false;
+            Keymap.logger().error("Cannot read key bindings, retaining previous mappings", error);
+            return;
+        }
 
+        BiMap<KeyMapping, KeyComboData> next = HashBiMap.create();
+        try {
             for (KeymapSource source : KeymapSources.sources()) {
                 if (!source.canUseSource()) continue;
-
-                List<KeyHolder> keyHolders = source.getKeyHolders();
-                if (keyHolders.isEmpty() || !(keyHolders.get(0) instanceof VanillaKeymap)) continue;
-
-                List<VanillaKeymap> vk =
-                        keyHolders.stream().map(VanillaKeymap.class::cast).toList();
-
-                for (VanillaKeymap v : vk) {
-                    if (keys.contains(v.map().getName())) {
-                        add(v.map(), bindMapKey.get(v.map().getName()));
-                    }
+                for (KeyHolder holder : source.getKeyHolders()) {
+                    if (!(holder instanceof VanillaKeymap vanilla)) continue;
+                    KeyMapping mapping = vanilla.map();
+                    KeyComboData combo = saved.get(mapping.getName());
+                    if (combo != null) next.put(mapping, combo);
                 }
             }
-        } catch (FileNotFoundException e) {
-            Keymap.logger().info("No keymap complex-key save found");
-        } catch (Exception e) {
-            Keymap.logger().error("!! Can't read keymap's complex-key save !!", e);
-        } finally {
-            loaded = true;
+        } catch (RuntimeException error) {
+            loaded = false;
+            Keymap.logger().error("Cannot resolve key bindings, retaining previous mappings", error);
+            return;
         }
+        bindMap.clear();
+        bindMap.putAll(next);
+        bindMapKey = new HashMap<>(saved);
+        loaded = true;
     }
 
     /**
      * Saves the combos
      */
     public static synchronized void save() {
-        try (FileWriter writer = new FileWriter(cfgFile())) {
+        File target = cfgFile();
+        File temporary = new File(target.getPath() + ".tmp");
+        try (FileWriter writer = new FileWriter(temporary)) {
             gson.toJson(bindMapKey(), writer);
         } catch (Exception e) {
-            Keymap.logger().error("!! Can't save key config !!", e);
+            Keymap.logger().error("Cannot save key config", e);
+            return;
+        }
+        try {
+            java.nio.file.Files.move(temporary.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.io.IOException e) {
+            Keymap.logger().error("Cannot replace key config atomically", e);
         }
     }
 

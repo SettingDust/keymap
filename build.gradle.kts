@@ -29,6 +29,24 @@ repositories {
     }
 }
 
+val neoGames = releases.filterNot { it.legacy }.map { it.game }
+tasks.withType<JavaExec>().matching { it.name.endsWith("Client") }.configureEach {
+    doFirst { workingDir.mkdirs() }
+}
+val layoutIndex = tasks.register("generateLayoutIndex") {
+    val names = fileTree("common/src/main/resources/assets/keymap/layouts") { include("*.json") }
+        .files.map { it.name }.sorted()
+    inputs.property("names", names)
+    val output = layout.buildDirectory.dir("generated/layoutIndex")
+    outputs.dir(output)
+    doLast {
+        require("en_us.json" in names)
+        val index = output.get().file("assets/keymap/layouts/layouts.index").asFile
+        index.parentFile.mkdirs()
+        index.writeText(names.joinToString("\n"))
+    }
+}
+
 fun MinecraftTarget.configureGame(row: Release, platform: String) {
     minecraftVersion.set(row.game)
     if (row.java < 25) mappings { official() }
@@ -54,6 +72,7 @@ fun MinecraftTarget.configureGame(row: Release, platform: String) {
         if (!row.legacy) sourceSet.java.srcDir("src/bootstrap/java")
     }
     sourceSet.resources.srcDir("common/src/main/resources")
+    sourceSet.resources.srcDir(layoutIndex)
     if (platform == "neoforge") {
         // Resolve the game libraries for their runtime JDK independently of our bytecode.
         configurations.named(sourceSet.compileClasspathConfigurationName) {
@@ -193,7 +212,7 @@ cloche {
                 if (target != neo.first()) exclude("**/bootstrap/**", "assets/**")
             }
             minimumLoader = "4"
-            compatibility = MinecraftRange("1.21", "26.4")
+            compatibility = MinecraftRange(neoGames.first(), neoGames.last())
         }
         finalJar {
             parts(fabricBundle, lexBundle, neoBundle)
@@ -214,6 +233,20 @@ tasks.named<Jar>("finalSourcesJar") {
     eachFile {
         val source = file.invariantSeparatorsPath
         if ("/src/compat/" in source) path = "compat/" + source.substringAfter("/src/compat/")
+    }
+}
+
+// The merged metadata DSL exposes a single interval. Express the sparse set as Maven unions.
+tasks.named("neoBundleGenerateModsToml") {
+    val versions = neoGames.joinToString(",") { "[$it]" }
+    val interval = "[${neoGames.first()},${neoGames.last()}]"
+    inputs.property("neoGames", versions)
+    doLast {
+        val toml = outputs.files.singleFile
+        val text = toml.readText()
+        val oldRange = "versionRange = \"$interval\""
+        check(text.contains(oldRange)) { "Missing Minecraft range $interval in $toml" }
+        toml.writeText(text.replace(oldRange, oldRange.replace(interval, versions)))
     }
 }
 

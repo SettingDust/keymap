@@ -24,7 +24,12 @@ public final class VersionGate implements IMixinConfigPlugin {
     }
 
     static String prefix() {
-        return "com.github.einjerjar.mc.mc" + version().replace('.', '_') + ".";
+        String game = version();
+        String id = "mc" + game.replace('.', '_');
+        if (VersionGate.class.getResource("/keymap.neoforge." + id + ".json") == null) {
+            throw new IllegalStateException("Keymap has no NeoForge implementation for Minecraft " + game);
+        }
+        return "com.github.einjerjar.mc." + id + ".";
     }
 
     @Override public boolean shouldApplyMixin(String target, String mixin) {
