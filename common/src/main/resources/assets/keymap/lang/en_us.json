@@ -44,8 +44,8 @@
   "keymap.btnClearSearchTip": "Clear the current search input",
   "keymap.btnClearSearchTip2": "Close this screen",
   "keymap.inpSearchPlaceholder": "Search",
-  "keymap.mainKeys": "Main keys",
-  "keymap.extraKeys": "More keys",
+  "keymap.extraKeys": "Extra keys",
+  "keymap.numpad": "Numpad",
   "keymap.dummy": "",
   "keymap.dummy2": "line above is simply to allow me to quickly create lines by duplication cuz I'm that lazy, this line is here so I could still have a comma on the line above... thinking about it, doesn't the fact that I'm writing this random description here make me less lazy? :D"
 }
