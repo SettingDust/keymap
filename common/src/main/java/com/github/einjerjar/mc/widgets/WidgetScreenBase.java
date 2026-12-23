@@ -14,6 +14,9 @@ abstract class WidgetScreenBase extends Screen implements WidgetCallbacks {
         ScreenAccess.openScreen(target);
     }
 
+    protected boolean nativeClick(double x, double y, int button) { return false; }
+    protected boolean nativeKey(int key, int scan, int modifiers) { return false; }
+
     public boolean keyReleased(int key, int scanCode, int modifiers) {
         return getFocused() instanceof EWidget focused && focused.keyReleased(key, scanCode, modifiers);
     }

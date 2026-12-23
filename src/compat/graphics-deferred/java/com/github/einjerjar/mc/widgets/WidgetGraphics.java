@@ -3,6 +3,7 @@ package com.github.einjerjar.mc.widgets;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import com.github.einjerjar.mc.keymap.client.gui.KeyPromptRegion;
 
 import java.util.List;
 
@@ -35,6 +36,12 @@ public record WidgetGraphics(GuiGraphics graphics) {
 
     public void drawCenteredString(Font font, Component text, int x, int y, int color) {
         graphics.drawCenteredString(font, text, x, y, color);
+    }
+
+    public void drawPrompt(KeyPromptRegion region, int x, int y, int width, int height) {
+        graphics.blit(PromptResources.TEXTURE, x, y, x + width, y + height,
+                region.u() / (float) region.atlasWidth(), (region.u() + region.width()) / (float) region.atlasWidth(),
+                region.v() / (float) region.atlasHeight(), (region.v() + region.height()) / (float) region.atlasHeight());
     }
 
     public void renderTooltip(Font font, List<Component> lines, int x, int y) {

@@ -48,7 +48,8 @@ public class VKUtil {
         VirtualKeyboardWidget vkMouse =
                 new VirtualKeyboardWidget(layout.keys().mouse(), vkExtra.left(), vkExtra.bottom() + 2, 0, 0);
         VirtualKeyboardWidget vkNumpad =
-                new VirtualKeyboardWidget(layout.keys().numpad(), vkMouse.right() + 4, vkBasic.bottom() + 4, 0, 0);
+                new VirtualKeyboardWidget(layout.keys().numpad(), Math.max(vkExtra.right(), vkMouse.right()) + 4,
+                        vkBasic.bottom() + 4, 0, 0);
 
         List<VirtualKeyboardWidget> vks = List.of(vkBasic, vkExtra, vkMouse, vkNumpad);
 

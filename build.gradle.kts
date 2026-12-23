@@ -97,6 +97,11 @@ fun Release.adapters() = listOf(
     if (game >= "26.3") "key-sdl" else "key-glfw",
     if (game >= "26.2") "screen-gui" else "screen-client",
     when {
+        legacy -> "prompt-legacy"
+        patch < 11 -> "prompt-resource"
+        else -> "prompt-identifier"
+    },
+    when {
         patch < 6 -> "graphics-immediate"
         java == 21 -> "graphics-deferred"
         else -> "graphics-extract"
@@ -113,6 +118,8 @@ fun Release.adapters() = listOf(
         else -> "input-events"
     },
 ) + when {
+    patch < 2 -> listOf("blit-direct")
+    patch < 6 -> listOf("blit-render-type")
     patch < 9 -> emptyList()
     patch < 11 -> listOf("open-resource")
     else -> listOf("open-identifier")
@@ -134,15 +141,18 @@ cloche {
             includedClient()
             configureGame(row, "fabric")
             val keyModule = if (row.java == 25) "fabric-key-mapping-api-v1" else "fabric-key-binding-api-v1"
+            val resourceModule = if (row.patch < 9) "fabric-resource-loader-v0" else "fabric-resource-loader-v1"
             dependencies {
                 modImplementation.add("net.fabricmc.fabric-api:fabric-api-base:${row.baseApi}")
                 modImplementation.add("net.fabricmc.fabric-api:$keyModule:${row.keys}")
                 modImplementation.add("net.fabricmc.fabric-api:fabric-lifecycle-events-v1:${row.lifecycle}")
+                modRuntimeOnly.add("net.fabricmc.fabric-api:$resourceModule:${row.resources}")
                 modCompileOnly.add("com.terraformersmc:modmenu:${row.menu}") { isTransitive = false }
             }
             metadata {
                 dependency { modId.set(keyModule) }
                 dependency { modId.set("fabric-lifecycle-events-v1") }
+                dependency { modId.set(resourceModule) }
                 environment.set(CommonMetadata.Environment.Client)
                 entrypoint("client", "com.github.einjerjar.mc.keymapfabric.KeymapFabric")
                 entrypoint("modmenu", "com.github.einjerjar.mc.keymapfabric.ModMenuIntegration")

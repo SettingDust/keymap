@@ -48,6 +48,22 @@ The version table in `buildSrc/src/main/kotlin/keymap/Releases.kt` pins dependen
 - You can still assign modifier keys by themselves normally
 - You cannot bind multiple keymaps to a single combination
 
+### Keyboard and mouse icons
+
+Keymap includes a GUI atlas adapted from [Kenney Input Prompts Pixel](https://kenney.nl/assets/input-prompts-pixel) (CC0 1.0), with additional keycaps in the same style.
+
+Resource packs can replace `assets/keymap/textures/gui/input_prompts.png` alone if they keep the layout and aspect ratio. A 512×512 PNG can use the original 256×256 logical coordinates. To rearrange icons, also replace `assets/keymap/input_prompts.json`. The highest priority index replaces the entire mapping.
+
+```json
+{
+  "atlas_width": 256,
+  "atlas_height": 256,
+  "keys": { "key.keyboard.1": [0, 0, 16, 16] }
+}
+```
+
+Each Minecraft input name maps to `[x, y, width, height]` in logical pixels from the top left. Reload with F3+T. Missing or invalid regions and printable keys with different layout labels use text. Set `keys` to `{}` for a text-only keyboard.
+
 ### Colors
 
 |              Color | Legend            |

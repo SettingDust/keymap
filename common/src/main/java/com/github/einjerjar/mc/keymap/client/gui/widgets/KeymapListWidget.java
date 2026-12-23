@@ -17,7 +17,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
+import com.github.einjerjar.mc.keymap.client.gui.KeyPromptCatalog;
+import com.github.einjerjar.mc.keymap.client.gui.KeyPromptRegion;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -36,7 +37,7 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
     protected String filterString = "";
 
     public KeymapListWidget(int itemHeight, int x, int y, int w, int h) {
-        super(itemHeight, x, y, w, h);
+        super(Math.max(18, itemHeight), x, y, w, h);
         updateFilteredList();
     }
 
@@ -223,9 +224,7 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
 
     @Accessors(fluent = true, chain = true)
     public static class KeymapListEntry extends EListEntry<KeymapListEntry> {
-        protected static final String CHAR_ASSIGNED = "⬛ ";
         protected static final String CHAR_UNASSIGNED = "⬜ ";
-        protected static Integer CHAR_ASSIGN_W = null;
 
         @Getter
         protected KeyHolder map;
@@ -238,13 +237,6 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
             this.map = map;
             this.keyString = map.getTranslatedName();
             updateTooltips();
-        }
-
-        protected static int charW() {
-            if (CHAR_ASSIGN_W == null) {
-                CHAR_ASSIGN_W = Minecraft.getInstance().font.width(CHAR_ASSIGNED);
-            }
-            return CHAR_ASSIGN_W;
         }
 
         protected void updateDebugTooltips() {
@@ -279,15 +271,27 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
 
         @Override
         public void renderWidget(@NotNull WidgetGraphics guiGraphics, Rect r, float partialTick) {
-            String trimmed = font.plainSubstrByWidth(keyString.getString(), r.w() - charW());
-            guiGraphics.drawString(
-                    font,
-                    map.isAssigned() ? CHAR_ASSIGNED : CHAR_UNASSIGNED,
-                    r.x(),
-                    r.y(),
-                    map.isAssigned() ? color.active().text() : color.normal().text());
-            guiGraphics.drawString(
-                    font, trimmed, r.x() + charW(), r.y(), getVariant().text());
+            var combo = map.getComplexCode();
+            String key = combo == null ? map.getTranslatableKey() : combo.toKey().getName();
+            KeyPromptRegion icon = map.isAssigned() && key != null ? KeyPromptCatalog.get(key) : null;
+            int y = r.midY() - font.lineHeight / 2;
+            int slot = Math.min(48, r.w() / 3);
+            int x = r.x() + slot / 2;
+            if (icon != null) {
+                double scale = Math.min(1.0, Math.min((double) slot / icon.width(), (double) r.h() / icon.height()));
+                int w = Math.max(1, (int) (icon.width() * scale));
+                int h = Math.max(1, (int) (icon.height() * scale));
+                guiGraphics.drawPrompt(icon, x - w / 2, r.midY() - h / 2, w, h);
+            } else if (map.isAssigned()) {
+                String label = font.plainSubstrByWidth(map.getTranslatedKey().getString(), slot);
+                guiGraphics.drawString(font, label, x - font.width(label) / 2, y, getVariant().text());
+            } else {
+                guiGraphics.drawString(font, CHAR_UNASSIGNED, x - font.width(CHAR_UNASSIGNED.trim()) / 2, y, color.normal().text());
+            }
+            if (combo != null) guiGraphics.drawString(font, "+", r.x() + slot, y, 0xffffff00);
+            int offset = slot + 8;
+            String trimmed = font.plainSubstrByWidth(keyString.getString(), Math.max(0, r.w() - offset));
+            guiGraphics.drawString(font, trimmed, r.x() + offset, y, getVariant().text());
         }
     }
 }

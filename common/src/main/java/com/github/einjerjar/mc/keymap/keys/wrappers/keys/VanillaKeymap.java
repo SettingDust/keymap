@@ -42,10 +42,6 @@ public class VanillaKeymap implements KeyHolder {
      */
     protected Component translatedKey;
     /**
-     * TODO: remove
-     */
-    protected boolean complex;
-    /**
      * Cached copy of the keybinding's search string for performance
      */
     protected String searchString;
@@ -78,12 +74,12 @@ public class VanillaKeymap implements KeyHolder {
 
     @Override
     public boolean isComplex() {
-        return complex;
+        return getComplexCode() != null;
     }
 
     @Override
     public KeyComboData getComplexCode() {
-        return null;
+        return KeymapRegistry.bindMap().get(map);
     }
 
     @Override

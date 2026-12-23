@@ -2,6 +2,8 @@ package com.github.einjerjar.mc.keymap.client.gui.widgets;
 
 import com.github.einjerjar.mc.keymap.config.KeymapConfig;
 import com.github.einjerjar.mc.keymap.keys.KeyCodes;
+import com.github.einjerjar.mc.keymap.client.gui.KeyPromptCatalog;
+import com.github.einjerjar.mc.keymap.client.gui.KeyPromptRegion;
 import com.github.einjerjar.mc.keymap.keys.extrakeybind.KeymapRegistry;
 import com.github.einjerjar.mc.keymap.keys.layout.KeyData;
 import com.github.einjerjar.mc.keymap.keys.sources.KeymappingNotifier;
@@ -34,6 +36,7 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
 
     @Getter
     protected InputConstants.Key mcKey;
+    private String promptName;
 
     @Setter
     protected SimpleWidgetAction<KeyWidget> onClick;
@@ -57,6 +60,18 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
         this.key = key;
         this.text = Component.literal(key.name());
         this.mcKey = isNormal() ? getMCKey(key) : InputConstants.UNKNOWN;
+        promptName = isNormal() ? mcKey.getName() : null;
+        // Printable keycaps use US legends. Never replace a different layout legend.
+        int stored = KeyCodes.toStored(key.code(), key.mouse());
+        if (!key.mouse() && stored > 32 && stored <= 96
+                && !String.valueOf((char) stored).equalsIgnoreCase(key.name())) {
+            promptName = null;
+        }
+        KeyPromptRegion region = promptName == null ? null : KeyPromptCatalog.get(promptName);
+        if (region != null) {
+            rect.w(region.width());
+            rect.h(region.height());
+        }
         this.tooltips = new ArrayList<>();
         this.tooltips.add(mcKey.getDisplayName());
         if (key.code() == -2) {
@@ -192,12 +207,25 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
     @Override
     protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         ColorSet colors = colorVariant();
-        drawBg(guiGraphics, colors.bg());
-        if (hasComplex) {
-            guiGraphics.fill(right() - 6, bottom() - 6, right(), bottom(), 0xFF_ffff00);
+        KeyPromptRegion prompt = promptName == null ? null : KeyPromptCatalog.get(promptName);
+        int w = right() - left();
+        int h = bottom() - top();
+        if (w <= 0 || h <= 0) return;
+        if (prompt == null) {
+            drawBg(guiGraphics, colors.bg());
+            guiGraphics.drawCenteredString(font, text, midX(), midY() - font.lineHeight / 2 + 1, colors.text());
+            drawOutline(guiGraphics, colors.border());
+        } else {
+            guiGraphics.drawPrompt(prompt, left(), top(), w, h);
+            if (color != ColorGroups.WHITE || hovered || active || !enabled()) {
+                int mark = enabled() ? 0xff000000 | colors.border() : 0xff555555;
+                int half = Math.min(6, w / 2);
+                guiGraphics.fill(midX() - half, bottom() - 1, midX() + half, bottom(), mark);
+            }
         }
-        drawOutline(guiGraphics, colors.border());
-        guiGraphics.drawCenteredString(font, text, midX(), midY() - font.lineHeight / 2 + 1, colors.text());
+        if (hasComplex) {
+            guiGraphics.fill(right() - 6, bottom() - 6, right() - 1, bottom() - 1, 0xFF_ffff00);
+        }
     }
 
     @Override

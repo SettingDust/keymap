@@ -54,7 +54,7 @@ public abstract class EScreen extends WidgetScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        EWidget focus = (EWidget) getFocused();
+        EWidget focus = getFocused() instanceof EWidget widget ? widget : null;
 
         if (focus != null && focus.keyPressed(keyCode, scanCode, modifiers)) return true;
         if (focus != null && keyCode == InputConstants.KEY_ESCAPE) {
@@ -70,7 +70,7 @@ public abstract class EScreen extends WidgetScreen {
     }
 
     protected boolean onCharTyped(int chr, int modifiers) {
-        EWidget focus = (EWidget) getFocused();
+        EWidget focus = getFocused() instanceof EWidget widget ? widget : null;
         if (focus != null) return focus.charTyped(chr, modifiers);
         return false;
     }
@@ -92,10 +92,15 @@ public abstract class EScreen extends WidgetScreen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (nativeClick(mouseX, mouseY, button)) return true;
         clickState = true;
+        hoveredWidget = null;
+        for (EWidget child : widgets()) {
+            if (child.rect().contains(mouseX, mouseY)) hoveredWidget = child;
+        }
 
         // Click always resets focused element
-        EWidget focus = (EWidget) getFocused();
+        EWidget focus = getFocused() instanceof EWidget widget ? widget : null;
         setFocused(null);
 
         // if hover element != last focused, un-focus the other one
@@ -130,7 +135,7 @@ public abstract class EScreen extends WidgetScreen {
         clickState = false;
 
         // Check if focus and current hover is the same
-        EWidget focus = (EWidget) getFocused();
+        EWidget focus = getFocused() instanceof EWidget widget ? widget : null;
 
         // if hover and focus is not the same, ignore, else get return
         boolean ret = false;
@@ -146,7 +151,7 @@ public abstract class EScreen extends WidgetScreen {
     }
 
     public boolean onMouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        EWidget focus = (EWidget) getFocused();
+        EWidget focus = getFocused() instanceof EWidget widget ? widget : null;
         if (focus == null) return false;
         return focus.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }

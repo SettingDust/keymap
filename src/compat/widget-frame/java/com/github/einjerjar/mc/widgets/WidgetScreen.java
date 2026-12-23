@@ -11,6 +11,11 @@ public abstract class WidgetScreen extends InputScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         render(new WidgetGraphics(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+        for (var child : children()) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget) {
+                widget.extractRenderState(graphics);
+            }
+        }
     }
 
     @Override

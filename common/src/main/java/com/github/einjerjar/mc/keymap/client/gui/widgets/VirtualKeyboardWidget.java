@@ -80,6 +80,7 @@ public class VirtualKeyboardWidget extends EWidget {
         int maxX = 0;
 
         for (KeyRow kk : keys) {
+            int rowHeight = 0;
             for (KeyData k : kk.row()) {
                 int ww = w + k.width();
                 int hh = h + k.height();
@@ -88,11 +89,12 @@ public class VirtualKeyboardWidget extends EWidget {
                 kw.onSpecialClick(this::_onSpecialKeyClicked);
 
                 childKeys.add(kw);
-                currentX += gap + ww;
+                currentX = kw.right() + gap;
+                rowHeight = Math.max(rowHeight, kw.rect().h() - k.height());
             }
             maxX = Math.max(currentX - gap, maxX);
             currentX = left();
-            currentY += gap + h;
+            currentY += gap + (rowHeight > 0 ? rowHeight : h);
         }
 
         currentY -= gap;
