@@ -3,7 +3,6 @@ package com.github.einjerjar.mc.widgets;
 import com.github.einjerjar.mc.widgets.utils.Rect;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -16,7 +15,7 @@ public class ValueMapList extends EList<ValueMapList.ValueMapEntry<?>> {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         drawOutline(guiGraphics, 0xff_ffffff);
     }
@@ -53,7 +52,7 @@ public class ValueMapList extends EList<ValueMapList.ValueMapEntry<?>> {
         }
 
         @Override
-        public void renderWidget(@NotNull GuiGraphics guiGraphics, Rect r, float partialTick) {
+        public void renderWidget(@NotNull WidgetGraphics guiGraphics, Rect r, float partialTick) {
             String trimmed = font.plainSubstrByWidth(key, r.w());
             guiGraphics.drawString(font, trimmed, r.x(), r.y(), getVariant().text());
         }

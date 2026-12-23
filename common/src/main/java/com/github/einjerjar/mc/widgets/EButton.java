@@ -4,7 +4,6 @@ import com.github.einjerjar.mc.widgets.utils.ColorSet;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,7 +27,7 @@ public class EButton extends EWidget {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         ColorSet colors = colorVariant();
         drawBg(guiGraphics, colors.bg());
         drawOutline(guiGraphics, colors.border());

@@ -3,7 +3,7 @@ package com.github.einjerjar.mc.widgets2;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -43,12 +43,12 @@ public class EButton2<T extends EButton2> extends EWidget2 {
     }
 
     @Override
-    protected void preRenderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void preRenderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         U.bbg(guiGraphics, rect, ColorOption.baseBG, ColorOption.baseFG, state());
     }
 
     @Override
-    protected void onRenderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void onRenderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.drawCenteredString(font, text, center().x(), center().y() - font.lineHeight / 2 + 1, tColor());
     }
 }

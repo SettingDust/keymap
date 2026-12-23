@@ -4,7 +4,6 @@ import com.github.einjerjar.mc.widgets.utils.Rect;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -49,7 +48,7 @@ public class ELabel extends EWidget {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int x = centerX ? midX() : left();
         int y = centerY ? midY() - font.lineHeight / 2 : top();
         guiGraphics.drawCenteredString(font, text, x, y, colorVariant().text());

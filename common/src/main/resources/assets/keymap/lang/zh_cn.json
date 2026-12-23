@@ -1,5 +1,6 @@
 {
   "keymap.keyCat": "键盘映射",
+  "key.category.keymap.main": "键盘映射",
   "keymap.keyOpenKeymap": "打开键盘映射",
   "keymap.scrMain": "键盘映射",
   "keymap.scrSettings": "键盘映射设置",

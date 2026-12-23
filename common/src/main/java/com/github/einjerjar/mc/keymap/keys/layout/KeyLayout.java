@@ -10,7 +10,6 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
@@ -84,7 +83,7 @@ public class KeyLayout {
     protected static void updateMouseKeys(List<KeyRow> rows) {
         for (KeyRow row : rows) {
             for (KeyData key : row.row) {
-                if (key.code() < 10) {
+                if (key.code < 10) {
                     key.mouse(true);
                 }
             }
@@ -123,7 +122,7 @@ public class KeyLayout {
             for (Iterator<Path> it = files.iterator(); it.hasNext(); ) {
                 Path p = it.next();
                 if (!p.getFileName().toString().endsWith(".json")) continue;
-                tryLoadLayout(gson, loader, p);
+                tryLoadLayout(gson, p);
             }
         } catch (Exception e) {
             Keymap.logger().error(e.getMessage());
@@ -133,9 +132,8 @@ public class KeyLayout {
         }
     }
 
-    private static void tryLoadLayout(Gson gson, ClassLoader loader, Path p) {
-        try (InputStreamReader reader = new InputStreamReader(
-                Objects.requireNonNull(loader.getResourceAsStream(p.toString())), StandardCharsets.UTF_8)) {
+    private static void tryLoadLayout(Gson gson, Path p) {
+        try (var reader = Files.newBufferedReader(p, StandardCharsets.UTF_8)) {
             registerLayout(gson.fromJson(reader, KeyLayout.class));
         } catch (Exception e) {
             Keymap.logger().warn("Can't load {} ; {}", p.getFileName(), e.getMessage());

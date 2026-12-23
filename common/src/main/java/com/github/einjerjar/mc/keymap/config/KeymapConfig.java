@@ -42,7 +42,7 @@ public class KeymapConfig {
     protected boolean showHelpTooltips = true;
 
     private static synchronized File cfgFile() {
-        if (cfgFile == null) cfgFile = Services.PLATFORM.config("keymap.json");
+        if (cfgFile == null) cfgFile = Services.config("keymap.json");
         return cfgFile;
     }
 

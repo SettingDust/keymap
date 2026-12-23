@@ -5,7 +5,6 @@ import com.github.einjerjar.mc.keymap.config.KeymapConfig;
 import com.github.einjerjar.mc.keymap.keys.layout.KeyLayout;
 import com.github.einjerjar.mc.keymap.keys.sources.category.CategorySources;
 import com.github.einjerjar.mc.keymap.keys.sources.keymap.KeymapSources;
-import com.github.einjerjar.mc.keymap.objects.Credits;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -13,13 +12,13 @@ import net.minecraft.client.KeyMapping;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import static com.github.einjerjar.mc.keymap.cross.Services.*;
+import com.github.einjerjar.mc.keymap.cross.Services;
+import com.github.einjerjar.mc.widgets.ScreenAccess;
+import java.nio.file.Path;
 
 @Accessors(fluent = true, chain = true)
 public class Keymap {
     public static final String MOD_ID = "keymap";
-    public static final String SERVER_WARN =
-            "Keymap is being ran on a DedicatedServer environment, even though it can only work on Client side environment";
 
     @Getter
     protected static final String MOD_NAME = "keymap";
@@ -35,12 +34,10 @@ public class Keymap {
     /**
      * General mod setup
      */
-    public static void init() {
+    public static KeyMapping init(Path configDir) {
+        Services.initialize(configDir);
         KeymapConfig.load();
-        logger.info("Keymap loaded, loader={}, dev={}", PLATFORM.loader(), PLATFORM.dev());
-
-        kmOpenMapper = KEYBIND.create(
-                InputConstants.Type.KEYSYM, InputConstants.KEY_GRAVE, "keymap.keyOpenKeymap", "keymap.keyCat");
+        kmOpenMapper = OpenKey.create("keymap.keyOpenKeymap", InputConstants.KEY_GRAVE);
 
         for (KeyLayout keyLayout : KeyLayout.layouts().values()) {
             logger.debug(
@@ -52,12 +49,13 @@ public class Keymap {
         KeymapSources.collect();
         CategorySources.collect();
 
-        TICK.registerEndClientTick(client -> {
-            while (kmOpenMapper.consumeClick()) {
-                client.setScreen(new KeymapScreen(null));
-            }
-        });
+        return kmOpenMapper;
+    }
 
-        logger.warn(Credits.instance().toString());
+    public static void endTick() {
+        while (kmOpenMapper.consumeClick()) {
+            ScreenAccess.openScreen(new KeymapScreen(null));
+        }
+
     }
 }

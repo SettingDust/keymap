@@ -11,6 +11,20 @@
 [![1.19](https://img.shields.io/circleci/build/gh/Einjerjar/keymap/v2-1.19?label=v2-1.19&logo=circleci&style=flat-square)](https://github.com/Einjerjar/keymap/tree/v2-1.19)
 </div>
 
+## Compatibility
+
+Install **one** keymap JAR on the client. Fabric also needs Fabric API. Mod Menu is optional.
+
+| Minecraft | Loaders | Java |
+| --- | --- | --- |
+| 1.20.1 | Forge 47 or Fabric | 17 |
+| 1.21 through 1.21.11 | NeoForge or Fabric | 21 |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | NeoForge or Fabric | 25 |
+
+Build with JDK 25 and `./gradlew check releaseJar finalSourcesJar`. The installable JAR goes to `build/release/`. Use `./gradlew tasks --all` to list individual client and compile tasks.
+
+The version table in `buildSrc/src/main/kotlin/keymap/Releases.kt` pins dependencies. Shared code lives in `common`, loader entry points in `fabric`, `forge` and `neoforge`, and API-specific implementations in `src/compat`. Each target selects one implementation per API change. Fabric loads a nested JAR for its Minecraft version. NeoForge selects a versioned package at startup and gates its Mixins by the same version.
+
 ## TOC
 
 * [Overview](#overview)

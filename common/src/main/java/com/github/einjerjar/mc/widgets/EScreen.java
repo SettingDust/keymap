@@ -7,22 +7,19 @@ import com.github.einjerjar.mc.widgets.utils.Rect;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Optional;
 
 @Accessors(fluent = true, chain = true)
-public abstract class EScreen extends Screen {
+public abstract class EScreen extends WidgetScreen {
     protected final Point<Integer> margin = new Point<>(6);
     protected final Point<Integer> padding = new Point<>(4);
 
     protected boolean autoRenderChild = true;
     protected boolean clickState = false;
-    protected boolean renderBg = true;
     protected EWidget hoveredWidget = null;
     protected ELabel debugFocus;
     protected ELabel debugHover;
@@ -72,21 +69,21 @@ public abstract class EScreen extends Screen {
         return false;
     }
 
-    protected boolean onCharTyped(char chr, int modifiers) {
+    protected boolean onCharTyped(int chr, int modifiers) {
         EWidget focus = (EWidget) getFocused();
         if (focus != null) return focus.charTyped(chr, modifiers);
         return false;
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(int chr, int modifiers) {
         return onCharTyped(chr, modifiers);
     }
 
     @Override
     public void onClose() {
         assert minecraft != null;
-        minecraft.setScreen(parent);
+        openScreen(parent);
     }
 
     public boolean onMouseClicked(double mouseX, double mouseY, int button) {
@@ -177,8 +174,7 @@ public abstract class EScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (renderBg) renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void render(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         preRenderScreen(guiGraphics, mouseX, mouseY, partialTick);
         hoveredWidget = null;
         if (autoRenderChild) {
@@ -203,18 +199,18 @@ public abstract class EScreen extends Screen {
         postRenderDebugScreen(guiGraphics, mouseX, mouseY, partialTick);
 
         if (hoveredWidget != null && hoveredWidget.getTooltips() != null)
-            guiGraphics.renderTooltip(font, hoveredWidget.getTooltips(), Optional.empty(), mouseX, mouseY);
+            guiGraphics.renderTooltip(font, hoveredWidget.getTooltips(), mouseX, mouseY);
     }
 
-    protected void preRenderScreen(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void preRenderScreen(WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         //    override to render after the bg, but before the widgets
     }
 
-    protected void postRenderScreen(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void postRenderScreen(WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         //    override to render after the widgets, but not before the debug
     }
 
-    protected void postRenderDebugScreen(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void postRenderDebugScreen(WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         //    override to render after debug
     }
 
@@ -234,26 +230,26 @@ public abstract class EScreen extends Screen {
         return height;
     }
 
-    public void drawOutline(GuiGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
+    public void drawOutline(WidgetGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
         guiGraphics.hLine(left, right, top, color);
         guiGraphics.hLine(left, right, bottom, color);
         guiGraphics.vLine(left, top, bottom, color);
         guiGraphics.vLine(right, top, bottom, color);
     }
 
-    public void drawOutline(GuiGraphics guiGraphics, int color) {
+    public void drawOutline(WidgetGraphics guiGraphics, int color) {
         drawOutline(guiGraphics, left(), top(), right(), bottom(), color);
     }
 
-    public void drawOutline(GuiGraphics guiGraphics, Rect r, int color) {
+    public void drawOutline(WidgetGraphics guiGraphics, Rect r, int color) {
         drawOutline(guiGraphics, r.left(), r.top(), r.right(), r.bottom(), color);
     }
 
-    public void drawBg(GuiGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
+    public void drawBg(WidgetGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
         guiGraphics.fill(left, top, right, bottom, color);
     }
 
-    public void drawBg(GuiGraphics guiGraphics, int color) {
+    public void drawBg(WidgetGraphics guiGraphics, int color) {
         drawBg(guiGraphics, left(), top(), right(), bottom(), color);
     }
 }

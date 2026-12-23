@@ -1,5 +1,6 @@
 package com.github.einjerjar.mc.keymap.keys.sources.category;
 
+import com.github.einjerjar.mc.keymap.keys.KeyMappingCompat;
 import com.github.einjerjar.mc.keymap.keys.wrappers.categories.CategoryHolder;
 import com.github.einjerjar.mc.keymap.keys.wrappers.categories.VanillaCategory;
 import net.minecraft.client.KeyMapping;
@@ -17,7 +18,7 @@ public class VanillaCategorySource implements CategorySource {
     public List<CategoryHolder> getCategoryHolders() {
         List<String> categories = new ArrayList<>();
         for (KeyMapping km : Minecraft.getInstance().options.keyMappings) {
-            String cat = km.getCategory();
+            String cat = KeyMappingCompat.category(km);
             if (!categories.contains(cat)) categories.add(cat);
         }
 

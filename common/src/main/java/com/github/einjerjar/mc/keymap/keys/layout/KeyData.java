@@ -1,5 +1,6 @@
 package com.github.einjerjar.mc.keymap.keys.layout;
 
+import com.github.einjerjar.mc.keymap.keys.KeyCodes;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,6 +19,11 @@ public class KeyData {
      * The keycode
      */
     protected int code;
+
+    public int code() {
+        return KeyCodes.fromStored(code, mouse);
+    }
+
     /**
      * The text to display on the virtual key
      */

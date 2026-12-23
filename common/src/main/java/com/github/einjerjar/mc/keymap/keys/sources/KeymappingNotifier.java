@@ -75,6 +75,11 @@ public class KeymappingNotifier {
         subscribers.clear();
     }
 
+    /** Mouse buttons and keyboard scancodes overlap on SDL. Keep negative sentinels unchanged. */
+    public static int index(int code, boolean mouse) {
+        return mouse && code >= 0 ? Integer.MIN_VALUE + code : code;
+    }
+
     /**
      * Load the keys to the map via the sources
      * TODO: This prolly isn't very flexible, and might only apply to vanilla
@@ -85,7 +90,7 @@ public class KeymappingNotifier {
         for (KeymapSource s : KeymapSources.sources()) {
             if (!s.canUseSource()) continue;
             for (KeyHolder holder : s.getKeyHolders()) {
-                keys.put(holder.getSingleCode(), holder);
+                keys.put(index(holder.getSingleCode(), holder.isMouse()), holder);
             }
         }
     }

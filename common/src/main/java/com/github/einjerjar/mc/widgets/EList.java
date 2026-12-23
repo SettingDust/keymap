@@ -1,19 +1,14 @@
 package com.github.einjerjar.mc.widgets;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import com.github.einjerjar.mc.keymap.config.KeymapConfig;
 import com.github.einjerjar.mc.widgets.utils.*;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -172,33 +167,25 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
 
     // region Render
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (KeymapConfig.instance().debug()) {
             drawOutline(guiGraphics, 0xff_ff0000);
         }
         renderList(guiGraphics, mouseX, mouseY, partialTick);
-        renderScrollBar();
+        renderScrollBar(guiGraphics);
     }
 
-    protected void renderScrollBar() {
-        Tesselator ts = Tesselator.getInstance();
-        BufferBuilder bb = ts.getBuilder();
-
+    protected void renderScrollBar(WidgetGraphics guiGraphics) {
         int ch = contentHeight();
         int eh = rect.h() - padding.y() * 2;
 
         if (ch == 0) return;
-
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
         int colScrollBg = 0x88_000000;
         int colScrollFg = 0x88_ffffff;
 
         double scroll = (float) eh / ch;
         if (scroll >= 1) return;
-
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         int scrollTop = (int) (scrollOffset * scroll);
         int scrollHeight = (int) (eh * scroll);
@@ -208,13 +195,11 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
         int actualScrollTop = padTop + scrollTop;
         int scrollBottom = actualScrollTop + scrollHeight;
 
-        WidgetUtils.drawQuad(ts, bb, scrollLeft, right(), padTop, bottom() - padding.y(), colScrollBg, false);
-        WidgetUtils.drawQuad(ts, bb, scrollLeft, right(), actualScrollTop, scrollBottom, colScrollFg, false);
-
-        ts.end();
+        guiGraphics.fill(scrollLeft, padTop, right(), bottom() - padding.y(), colScrollBg);
+        guiGraphics.fill(scrollLeft, actualScrollTop, right(), scrollBottom, colScrollFg);
     }
 
-    protected void renderList(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderList(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (itemHovered != null) itemHovered.hovered(false);
         itemHovered = getHoveredItem(mouseX, mouseY);
         if (itemHovered != null) itemHovered.hovered(true);
@@ -251,7 +236,7 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
             didDrag = false;
             return false;
         }
-        if (inside && button == 1) {
+        if (inside && button == InputConstants.MOUSE_BUTTON_RIGHT) {
             setItemSelected(null);
             return true;
         }
@@ -349,7 +334,7 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
             return tooltips;
         }
 
-        public void render(@NotNull GuiGraphics guiGraphics, Rect r, float partialTick) {
+        public void render(@NotNull WidgetGraphics guiGraphics, Rect r, float partialTick) {
             renderWidget(guiGraphics, r, partialTick);
         }
 
@@ -363,6 +348,6 @@ public abstract class EList<T extends EList.EListEntry<T>> extends EWidget {
             tooltips.addAll(tips);
         }
 
-        public abstract void renderWidget(@NotNull GuiGraphics guiGraphics, Rect r, float partialTick);
+        public abstract void renderWidget(@NotNull WidgetGraphics guiGraphics, Rect r, float partialTick);
     }
 }

@@ -2,7 +2,7 @@ package com.github.einjerjar.mc.widgets2;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -39,7 +39,7 @@ public abstract class EScreen2 extends EScreen2Utils {
         return false;
     }
 
-    protected boolean onCharTyped(char codePoint, int modifiers) {
+    protected boolean onCharTyped(int codePoint, int modifiers) {
         return false;
     }
 
@@ -49,13 +49,13 @@ public abstract class EScreen2 extends EScreen2Utils {
 
     protected boolean onMouseReleased(double mouseX, double mouseY, int button) {
         switch (button) {
-            case 0 -> {
+            case InputConstants.MOUSE_BUTTON_LEFT -> {
                 return onLeftMouseReleased(mouseX, mouseY, button);
             }
-            case 1 -> {
+            case InputConstants.MOUSE_BUTTON_RIGHT -> {
                 return onRightMouseReleased(mouseX, mouseY, button);
             }
-            case 2 -> {
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> {
                 return onMiddleMouseReleased(mouseX, mouseY, button);
             }
             default -> {
@@ -88,11 +88,9 @@ public abstract class EScreen2 extends EScreen2Utils {
         return false;
     }
 
-    protected void preRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-    }
+    protected void preRender(WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {}
 
-    protected void onRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void onRender(WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         hoverWidget(null);
         for (EWidget2 w : children) {
             if (w.rect.contains(mouseX, mouseY)) hoverWidget(w);
@@ -100,12 +98,12 @@ public abstract class EScreen2 extends EScreen2Utils {
         }
     }
 
-    protected void postRender(GuiGraphics poseStack, int mouseX, int mouseY, float partialTick) {}
+    protected void postRender(WidgetGraphics poseStack, int mouseX, int mouseY, float partialTick) {}
 
     @Override
     public void onClose() {
         assert minecraft != null;
-        minecraft.setScreen(parent);
+        openScreen(parent);
     }
 
     @Override
@@ -126,7 +124,7 @@ public abstract class EScreen2 extends EScreen2Utils {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(int codePoint, int modifiers) {
         if (focusWidget() != null && focusWidget().charTyped(codePoint, modifiers)) return true;
         return onCharTyped(codePoint, modifiers);
     }
@@ -185,7 +183,7 @@ public abstract class EScreen2 extends EScreen2Utils {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void render(WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         preRender(guiGraphics, mouseX, mouseY, partialTick);
         onRender(guiGraphics, mouseX, mouseY, partialTick);
         postRender(guiGraphics, mouseX, mouseY, partialTick);

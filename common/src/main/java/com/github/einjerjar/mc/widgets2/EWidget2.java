@@ -1,9 +1,9 @@
 package com.github.einjerjar.mc.widgets2;
 
-import com.github.einjerjar.mc.keymap.Keymap;
+import com.mojang.blaze3d.platform.InputConstants;
+
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.sounds.SoundEvents;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import org.jetbrains.annotations.NotNull;
 
 @Accessors(fluent = true)
@@ -22,13 +22,13 @@ public abstract class EWidget2 extends EWidget2Utils {
 
     private boolean handleMouseClick(double mouseX, double mouseY, int button) {
         switch (button) {
-            case 0 -> {
+            case InputConstants.MOUSE_BUTTON_LEFT -> {
                 return onLeftMouseReleased(mouseX, mouseY, button);
             }
-            case 1 -> {
+            case InputConstants.MOUSE_BUTTON_RIGHT -> {
                 return onRightMouseReleased(mouseX, mouseY, button);
             }
-            case 2 -> {
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> {
                 return onMiddleMouseReleased(mouseX, mouseY, button);
             }
             default -> {
@@ -39,7 +39,7 @@ public abstract class EWidget2 extends EWidget2Utils {
 
     protected boolean onMouseReleased(double mouseX, double mouseY, int button) {
         if (handleMouseClick(mouseX, mouseY, button)) {
-            playSound(SoundEvents.UI_BUTTON_CLICK.value());
+            playClick();
             return true;
         }
         return false;
@@ -65,7 +65,7 @@ public abstract class EWidget2 extends EWidget2Utils {
         return false;
     }
 
-    protected boolean onCharTyped(char codePoint, int modifiers) {
+    protected boolean onCharTyped(int codePoint, int modifiers) {
         return false;
     }
 
@@ -77,11 +77,11 @@ public abstract class EWidget2 extends EWidget2Utils {
         return false;
     }
 
-    protected void preRenderWidget(@NotNull GuiGraphics poseStack, int mouseX, int mouseY, float partialTick) {}
+    protected void preRenderWidget(@NotNull WidgetGraphics poseStack, int mouseX, int mouseY, float partialTick) {}
 
-    protected abstract void onRenderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
+    protected abstract void onRenderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
 
-    protected void postRenderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {}
+    protected void postRenderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {}
 
     private boolean onEscape() {
         return false;
@@ -103,7 +103,6 @@ public abstract class EWidget2 extends EWidget2Utils {
         if (!active()) return false;
 
         if (!rect.contains(mouseX, mouseY)) {
-            Keymap.logger().warn("1111");
             return false;
         }
 
@@ -126,12 +125,12 @@ public abstract class EWidget2 extends EWidget2Utils {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(int codePoint, int modifiers) {
         return onCharTyped(codePoint, modifiers);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void render(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         preRenderWidget(guiGraphics, mouseX, mouseY, partialTick);
         onRenderWidget(guiGraphics, mouseX, mouseY, partialTick);
         postRenderWidget(guiGraphics, mouseX, mouseY, partialTick);

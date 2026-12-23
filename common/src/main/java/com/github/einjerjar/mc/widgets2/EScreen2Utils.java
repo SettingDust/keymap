@@ -4,7 +4,8 @@ import com.github.einjerjar.mc.widgets.utils.Point;
 import com.github.einjerjar.mc.widgets.utils.Rect;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
+import com.github.einjerjar.mc.widgets.WidgetScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Accessors(fluent = true)
-public abstract class EScreen2Utils extends Screen {
+public abstract class EScreen2Utils extends WidgetScreen {
     @Getter
     protected final Point<Integer> margin = new Point<>(6);
 
@@ -100,23 +101,23 @@ public abstract class EScreen2Utils extends Screen {
         super(component);
     }
 
-    protected void drawOutline(@NotNull GuiGraphics guiGraphics, int l, int t, int r, int b, int c) {
+    protected void drawOutline(@NotNull WidgetGraphics guiGraphics, int l, int t, int r, int b, int c) {
         U.outline(guiGraphics, l, t, r, b, c);
     }
 
-    protected void drawOutline(@NotNull GuiGraphics guiGraphics, Rect r, int c) {
+    protected void drawOutline(@NotNull WidgetGraphics guiGraphics, Rect r, int c) {
         drawOutline(guiGraphics, r.left(), r.top(), r.right(), r.bottom(), c);
     }
 
-    protected void drawOutline(@NotNull GuiGraphics guiGraphics, int c) {
+    protected void drawOutline(@NotNull WidgetGraphics guiGraphics, int c) {
         drawOutline(guiGraphics, scr, c);
     }
 
-    protected void drawOutsideOutline(@NotNull GuiGraphics guiGraphics, Rect r, int c) {
+    protected void drawOutsideOutline(@NotNull WidgetGraphics guiGraphics, Rect r, int c) {
         drawOutline(guiGraphics, r.left() - 1, r.top() - 1, r.right() - 1, r.bottom() - 1, c);
     }
 
-    protected void drawOutsideOutline(@NotNull GuiGraphics guiGraphics, int c) {
+    protected void drawOutsideOutline(@NotNull WidgetGraphics guiGraphics, int c) {
         drawOutsideOutline(guiGraphics, scr, c);
     }
 

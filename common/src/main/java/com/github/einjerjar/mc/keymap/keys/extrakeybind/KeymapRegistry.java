@@ -3,6 +3,7 @@ package com.github.einjerjar.mc.keymap.keys.extrakeybind;
 import com.github.einjerjar.mc.keymap.Keymap;
 import com.github.einjerjar.mc.keymap.config.KeymapConfig;
 import com.github.einjerjar.mc.keymap.cross.Services;
+import com.github.einjerjar.mc.keymap.keys.KeyType;
 import com.github.einjerjar.mc.keymap.keys.sources.keymap.KeymapSource;
 import com.github.einjerjar.mc.keymap.keys.sources.keymap.KeymapSources;
 import com.github.einjerjar.mc.keymap.keys.wrappers.keys.KeyHolder;
@@ -76,7 +77,7 @@ public class KeymapRegistry {
      * @return The config file instance
      */
     protected static synchronized File cfgFile() {
-        return cfgFile != null ? cfgFile : Services.PLATFORM.config("keymap-keys.json");
+        return cfgFile != null ? cfgFile : Services.config("keymap-keys.json");
     }
 
     /**
@@ -242,9 +243,10 @@ public class KeymapRegistry {
      *
      * @return Whether the check succeeded
      */
-    public static boolean containsKey(int k) {
+    public static boolean containsKey(int k, boolean mouse) {
         for (Map.Entry<KeyMapping, KeyComboData> entry : bindMap.entrySet()) {
-            if (entry.getValue().keyCode == k) return true;
+            KeyComboData combo = entry.getValue();
+            if (combo.keyCode() == k && (combo.keyType() == KeyType.MOUSE) == mouse) return true;
         }
 
         return false;
@@ -257,11 +259,12 @@ public class KeymapRegistry {
      *
      * @return The keymaps
      */
-    public static List<KeyMapping> getMappings(int k) {
+    public static List<KeyMapping> getMappings(int k, boolean mouse) {
         List<KeyMapping> m = new ArrayList<>();
 
         for (Map.Entry<KeyMapping, KeyComboData> entry : bindMap.entrySet()) {
-            if (entry.getValue().keyCode == k) m.add(entry.getKey());
+            KeyComboData combo = entry.getValue();
+            if (combo.keyCode() == k && (combo.keyType() == KeyType.MOUSE) == mouse) m.add(entry.getKey());
         }
 
         return m;

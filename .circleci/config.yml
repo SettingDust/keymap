@@ -1,31 +1,23 @@
-version: 2
+version: 2.1
 jobs:
   build:
     docker:
-      - image: cimg/openjdk:17.0.3
-
-    working_directory: ~/repo
-
-    environment:
-      JVM_OPTS: -Xmx2G
-      TERM: dumb
-
+      - image: cimg/openjdk:25.0
+    resource_class: large
     steps:
       - checkout
-
       - restore_cache:
           keys:
-            - v1-dependencies-{{ checksum "build.gradle" }}
-            - v1-dependencies-
-
-      - run: gradle dependencies
-
+            - v2-gradle-{{ checksum "buildSrc/src/main/kotlin/keymap/Releases.kt" }}-{{ checksum "buildSrc/build.gradle.kts" }}
+            - v2-gradle-
+      - run:
+          name: Build all Minecraft targets
+          command: bash gradlew check releaseJar finalSourcesJar
+          no_output_timeout: 30m
       - save_cache:
+          key: v2-gradle-{{ checksum "buildSrc/src/main/kotlin/keymap/Releases.kt" }}-{{ checksum "buildSrc/build.gradle.kts" }}
           paths:
-            - ~/.gradle
-          key: v1-dependencies-{{ checksum "build.gradle" }}
-
-      - run: gradle build
-
+            - ~/.gradle/wrapper
+            - ~/.gradle/caches/modules-2
       - store_artifacts:
-          path: ~/repo/build/e_final
+          path: build/release

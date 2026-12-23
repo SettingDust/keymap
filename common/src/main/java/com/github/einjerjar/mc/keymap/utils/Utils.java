@@ -14,7 +14,6 @@ public class Utils {
     public static final String SEPARATOR = "--------------------";
 
     protected static final int MAX_SLUG_LENGTH = 256;
-    protected static Language languageInstance = null;
 
     private Utils() {}
 
@@ -23,9 +22,8 @@ public class Utils {
      *
      * @return The Language instance
      */
-    public static synchronized Language languageInstance() {
-        if (languageInstance == null) languageInstance = Language.getInstance();
-        return languageInstance;
+    public static Language languageInstance() {
+        return Language.getInstance();
     }
 
     /**

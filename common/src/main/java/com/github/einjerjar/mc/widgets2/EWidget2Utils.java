@@ -8,21 +8,17 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
+import com.github.einjerjar.mc.widgets.WidgetRenderer;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Accessors(fluent = true)
-public abstract class EWidget2Utils implements Renderable, GuiEventListener, NarratableEntry, Tooltipped {
+public abstract class EWidget2Utils implements WidgetRenderer, Tooltipped {
     protected final Font font = Minecraft.getInstance().font;
 
     @Getter
@@ -85,15 +81,15 @@ public abstract class EWidget2Utils implements Renderable, GuiEventListener, Nar
         return tColor(transparency);
     }
 
-    protected void drawOutline(@NotNull GuiGraphics guiGraphics, int l, int t, int r, int b, int c) {
+    protected void drawOutline(@NotNull WidgetGraphics guiGraphics, int l, int t, int r, int b, int c) {
         U.outline(guiGraphics, l, t, r, b, c);
     }
 
-    protected void drawOutline(@NotNull GuiGraphics guiGraphics, Rect r, int c) {
+    protected void drawOutline(@NotNull WidgetGraphics guiGraphics, Rect r, int c) {
         drawOutline(guiGraphics, r.left(), r.top(), r.right(), r.bottom(), c);
     }
 
-    protected void drawOutline(@NotNull GuiGraphics guiGraphics, int c) {
+    protected void drawOutline(@NotNull WidgetGraphics guiGraphics, int c) {
         drawOutline(guiGraphics, rect, c);
     }
 
@@ -117,18 +113,6 @@ public abstract class EWidget2Utils implements Renderable, GuiEventListener, Nar
         if (hovered()) return WidgetState.HOVER;
         if (focused()) return WidgetState.FOCUS;
         return WidgetState.BASE;
-    }
-
-    protected void playSound(SoundEvent sound, float pitch, float volume) {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
-    }
-
-    protected void playSound(SoundEvent sound, float pitch) {
-        playSound(sound, pitch, 0.25f);
-    }
-
-    protected void playSound(SoundEvent sound) {
-        playSound(sound, 1f);
     }
 
     @Override

@@ -3,7 +3,6 @@ package com.github.einjerjar.mc.keymap.client.gui.screen;
 import com.github.einjerjar.mc.keymap.objects.Credits;
 import com.github.einjerjar.mc.keymap.utils.Utils;
 import com.github.einjerjar.mc.widgets.*;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -72,7 +71,7 @@ public class CreditsScreen extends EScreen {
     }
 
     @Override
-    protected void preRenderScreen(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void preRenderScreen(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.fill(0, 0, width, height, 0x55000000);
         if (scr != null) drawOutline(guiGraphics, scr, 0xFFFFFFFF);
     }

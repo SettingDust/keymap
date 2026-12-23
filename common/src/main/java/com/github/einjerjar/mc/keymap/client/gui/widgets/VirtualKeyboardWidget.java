@@ -4,10 +4,10 @@ import com.github.einjerjar.mc.keymap.Keymap;
 import com.github.einjerjar.mc.keymap.keys.layout.KeyData;
 import com.github.einjerjar.mc.keymap.keys.layout.KeyRow;
 import com.github.einjerjar.mc.widgets.EWidget;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -101,7 +101,7 @@ public class VirtualKeyboardWidget extends EWidget {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         for (KeyWidget kw : childKeys) {
             kw.render(guiGraphics, mouseX, mouseY, partialTick);
         }

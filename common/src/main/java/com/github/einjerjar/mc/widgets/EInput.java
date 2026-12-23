@@ -5,8 +5,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,7 +52,8 @@ public class EInput extends EWidget {
             int delta = text.length() - display.length();
             int cDelta = cursor - delta;
             if (cDelta <= 0) {
-                display = font.plainSubstrByWidth(temp.substring(Math.max(0, cursor - 1), temp.length()), maxW);
+                int start = cursor == 0 ? 0 : temp.offsetByCodePoints(cursor, -1);
+                display = font.plainSubstrByWidth(temp.substring(start), maxW);
             }
         }
         if (onChanged != null) onChanged.run(this, text.toString());
@@ -75,33 +74,23 @@ public class EInput extends EWidget {
 
     public void textDelete(int count) {
         if (cursor > text.length() || cursor < 0 || count == 0) return;
-        int sub = Math.max(0, cursor - count);
-        int min = Math.min(sub, cursor);
-        int max = Math.max(sub, cursor);
-        if (sub == cursor) return;
-        text.delete(min, max);
-        updateDisplay();
-        moveCursor(0);
+        int before = text.codePointCount(0, cursor);
+        int after = text.codePointCount(cursor, text.length());
+        int end = text.offsetByCodePoints(cursor, -Utils.clamp(count, -after, before));
+        int start = Math.min(cursor, end);
+        text.delete(start, Math.max(cursor, end));
+        setCursor(start);
     }
 
     protected void write(String s) {
-        if (cursor == text.length()) text.append(s);
-        else text.insert(cursor, s);
-        updateDisplay();
+        text.insert(cursor, s);
         moveCursor(s.length());
     }
 
-    protected void write(char s) {
-        if (cursor == text.length()) text.append(s);
-        else text.insert(cursor, s);
-        updateDisplay();
-        moveCursor(1);
-    }
-
     @Override
-    protected boolean onCharTyped(char codePoint, int modifiers) {
-        if (SharedConstants.isAllowedChatCharacter(codePoint)) {
-            write(codePoint);
+    protected boolean onCharTyped(int codePoint, int modifiers) {
+        if (codePoint >= 32 && codePoint != 127 && codePoint != '§') {
+            write(Character.toString(codePoint));
             return true;
         }
         return false;
@@ -110,22 +99,19 @@ public class EInput extends EWidget {
     @Override
     protected boolean onKeyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == InputConstants.KEY_BACKSPACE) {
-            boolean isLast = cursor == text.length();
             textDelete(1);
-            if (!isLast) moveCursor(-1);
             return true;
         }
         if (keyCode == InputConstants.KEY_DELETE) {
             textDelete(-1);
-            moveCursor(0);
             return true;
         }
         if (keyCode == InputConstants.KEY_LEFT) {
-            moveCursor(-1);
+            if (cursor > 0) setCursor(text.offsetByCodePoints(cursor, -1));
             return true;
         }
         if (keyCode == InputConstants.KEY_RIGHT) {
-            moveCursor(1);
+            if (cursor < text.length()) setCursor(text.offsetByCodePoints(cursor, 1));
             return true;
         }
         if (keyCode == InputConstants.KEY_END) {
@@ -141,7 +127,7 @@ public class EInput extends EWidget {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         drawBg(guiGraphics);
         drawOutline(guiGraphics);
 

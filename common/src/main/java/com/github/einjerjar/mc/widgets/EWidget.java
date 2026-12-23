@@ -1,5 +1,7 @@
 package com.github.einjerjar.mc.widgets;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import com.github.einjerjar.mc.keymap.config.KeymapConfig;
 import com.github.einjerjar.mc.widgets.utils.*;
 import lombok.Getter;
@@ -7,22 +9,15 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Accessors(fluent = true, chain = true)
-public abstract class EWidget implements Renderable, GuiEventListener, NarratableEntry, Tooltipped {
+public abstract class EWidget implements WidgetRenderer, Tooltipped {
     protected Font font = Minecraft.getInstance().font;
 
     @Getter
@@ -83,12 +78,12 @@ public abstract class EWidget implements Renderable, GuiEventListener, Narratabl
         tooltips.add(tip);
     }
 
-    protected boolean onCharTyped(char codePoint, int modifiers) {
+    protected boolean onCharTyped(int codePoint, int modifiers) {
         return false;
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(int codePoint, int modifiers) {
         if (enabled() && visible() && focused()) return onCharTyped(codePoint, modifiers);
         return false;
     }
@@ -113,7 +108,7 @@ public abstract class EWidget implements Renderable, GuiEventListener, Narratabl
     }
 
     @Override
-    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void render(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (!visible) return;
         hovered = isMouseOver(mouseX, mouseY);
         if (KeymapConfig.instance().debug()) {
@@ -137,8 +132,8 @@ public abstract class EWidget implements Renderable, GuiEventListener, Narratabl
             onMouseClicked(false, mouseX, mouseY, button);
             return false;
         }
-        if (!allowRightClick && button != 0) return false;
-        playSound(SoundEvents.UI_BUTTON_CLICK.value());
+        if (!allowRightClick && button != InputConstants.MOUSE_BUTTON_LEFT) return false;
+        playClick();
         this.active = true;
         return onMouseClicked(true, mouseX, mouseY, button);
     }
@@ -154,7 +149,7 @@ public abstract class EWidget implements Renderable, GuiEventListener, Narratabl
             onMouseReleased(false, mouseX, mouseY, button);
             return false;
         }
-        if (!allowRightClick && button != 0) return false;
+        if (!allowRightClick && button != InputConstants.MOUSE_BUTTON_LEFT) return false;
         return onMouseReleased(true, mouseX, mouseY, button);
     }
 
@@ -192,7 +187,7 @@ public abstract class EWidget implements Renderable, GuiEventListener, Narratabl
     // Override by subclass
     // ------------------------------------
 
-    protected abstract void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
+    protected abstract void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
 
     // ------------------------------------
     // Utils
@@ -222,48 +217,36 @@ public abstract class EWidget implements Renderable, GuiEventListener, Narratabl
         return rect.midY();
     }
 
-    public void drawOutline(@NotNull GuiGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
+    public void drawOutline(@NotNull WidgetGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
         guiGraphics.hLine(left, right, top, color);
         guiGraphics.hLine(left, right, bottom, color);
         guiGraphics.vLine(left, top, bottom, color);
         guiGraphics.vLine(right, top, bottom, color);
     }
 
-    public void drawOutline(@NotNull GuiGraphics guiGraphics, int color) {
+    public void drawOutline(@NotNull WidgetGraphics guiGraphics, int color) {
         drawOutline(guiGraphics, left(), top(), right(), bottom(), color);
     }
 
-    public void drawOutline(@NotNull GuiGraphics guiGraphics) {
+    public void drawOutline(@NotNull WidgetGraphics guiGraphics) {
         drawOutline(guiGraphics, colorVariant().border());
     }
 
-    public void drawBg(@NotNull GuiGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
+    public void drawBg(@NotNull WidgetGraphics guiGraphics, int left, int top, int right, int bottom, int color) {
         guiGraphics.fill(left, top, right, bottom, color);
     }
 
-    public void drawBg(@NotNull GuiGraphics guiGraphics, int color) {
+    public void drawBg(@NotNull WidgetGraphics guiGraphics, int color) {
         drawBg(guiGraphics, left(), top(), right(), bottom(), color);
     }
 
-    public void drawBg(@NotNull GuiGraphics guiGraphics) {
+    public void drawBg(@NotNull WidgetGraphics guiGraphics) {
         drawBg(guiGraphics, colorVariant().bg());
     }
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return rect.contains(mouseX, mouseY);
-    }
-
-    protected void playSound(SoundEvent sound, float pitch, float volume) {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
-    }
-
-    protected void playSound(SoundEvent sound, float pitch) {
-        playSound(sound, pitch, 0.25f);
-    }
-
-    protected void playSound(SoundEvent sound) {
-        playSound(sound, 1f);
     }
 
     @Override

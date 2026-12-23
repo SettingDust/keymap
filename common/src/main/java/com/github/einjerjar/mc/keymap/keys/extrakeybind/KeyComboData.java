@@ -1,5 +1,6 @@
 package com.github.einjerjar.mc.keymap.keys.extrakeybind;
 
+import com.github.einjerjar.mc.keymap.keys.KeyCodes;
 import com.github.einjerjar.mc.keymap.keys.KeyType;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
@@ -61,7 +62,7 @@ public class KeyComboData {
     }
 
     public KeyComboData(int keyCode, KeyType keyType, boolean alt, boolean shift, boolean ctrl) {
-        this.keyCode = keyCode;
+        this.keyCode = KeyCodes.toStored(keyCode, keyType == KeyType.MOUSE);
         this.keyType = keyType;
         this.alt = alt;
         this.shift = shift;
@@ -72,14 +73,18 @@ public class KeyComboData {
         }
     }
 
+    /** Gson stores GLFW codes, while callers use the active input backend. */
+    public int keyCode() {
+        return KeyCodes.fromStored(keyCode, keyType == KeyType.MOUSE);
+    }
+
     /**
      * Convert the combo to a vanilla key class
      *
      * @return The key
      */
     public InputConstants.Key toKey() {
-        InputConstants.Type t = keyType == KeyType.KEYBOARD ? InputConstants.Type.KEYSYM : InputConstants.Type.MOUSE;
-        return t.getOrCreate(keyCode);
+        return KeyCodes.key(keyCode(), keyType == KeyType.MOUSE);
     }
 
     /**
@@ -124,7 +129,7 @@ public class KeyComboData {
      * @return Whether the primary key is a modifier
      */
     public boolean isModifier() {
-        return KeymapRegistry.MODIFIER_KEYS.contains(keyCode);
+        return keyType == KeyType.KEYBOARD && KeymapRegistry.MODIFIER_KEYS.contains(keyCode());
     }
 
     /**

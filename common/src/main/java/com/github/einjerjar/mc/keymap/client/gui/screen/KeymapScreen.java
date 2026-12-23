@@ -21,8 +21,8 @@ import com.github.einjerjar.mc.widgets.EButton;
 import com.github.einjerjar.mc.widgets.EInput;
 import com.github.einjerjar.mc.widgets.EScreen;
 import com.github.einjerjar.mc.widgets.EWidget;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -145,7 +145,6 @@ public class KeymapScreen extends EScreen {
         btnOpenHelp.clickAction(this::onBtnOpenHelpClicked);
         btnClearSearch.clickAction(this::onBtnClearSearchClicked);
 
-        assert minecraft != null;
         for (KeymapSource source : KeymapSources.sources()) {
             if (!source.canUseSource()) continue;
             for (KeyHolder kh : source.getKeyHolders()) {
@@ -201,13 +200,11 @@ public class KeymapScreen extends EScreen {
     }
 
     protected void onBtnOpenCreditsClicked(EWidget eWidget) {
-        assert minecraft != null;
-        minecraft.setScreen(new CreditsScreen(this));
+        openScreen(new CreditsScreen(this));
     }
 
     protected void onBtnOpenHelpClicked(EWidget source) {
-        assert minecraft != null;
-        minecraft.setScreen(new HelpScreen(this));
+        openScreen(new HelpScreen(this));
     }
 
     protected void onBtnClearSearchClicked(EWidget source) {
@@ -238,13 +235,11 @@ public class KeymapScreen extends EScreen {
     }
 
     protected void onBtnOpenSettingsClicked(EWidget source) {
-        assert minecraft != null;
-        minecraft.setScreen(new ConfigScreen(this));
+        openScreen(new ConfigScreen(this));
     }
 
     protected void onBtnOpenLayoutsClicked(EWidget source) {
-        assert minecraft != null;
-        minecraft.setScreen(new LayoutSelectionScreen(this));
+        openScreen(new LayoutSelectionScreen(this));
     }
 
     protected void onBtnResetClicked(EWidget source) {
@@ -260,7 +255,8 @@ public class KeymapScreen extends EScreen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         EWidget focus = (EWidget) getFocused();
-        if (focus == null && keyCode == InputConstants.KEY_F && hasControlDown()) {
+        boolean shortcut = (modifiers & KeyModifiers.SHORTCUT) != 0;
+        if (focus == null && keyCode == InputConstants.KEY_F && shortcut) {
             setFocused(inpSearch);
             inpSearch.focused(true);
             return true;
@@ -275,7 +271,12 @@ public class KeymapScreen extends EScreen {
             onClose();
             return true;
         }
-        KeyComboData kd = new KeyComboData(keyCode, KeyType.KEYBOARD, hasAltDown(), hasShiftDown(), hasControlDown());
+        KeyComboData kd = new KeyComboData(
+                keyCode,
+                KeyType.KEYBOARD,
+                (modifiers & KeyModifiers.ALT) != 0,
+                (modifiers & KeyModifiers.SHIFT) != 0,
+                shortcut);
         lastKeyCode = keyCode;
         lastKeyComboData = kd;
 
@@ -333,7 +334,7 @@ public class KeymapScreen extends EScreen {
     }
 
     @Override
-    protected void preRenderScreen(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void preRenderScreen(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.fill(0, 0, width, height, 0x55000000);
         if (scr != null) drawOutline(guiGraphics, scr, 0xFFFFFFFF);
     }

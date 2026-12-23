@@ -3,7 +3,7 @@ package com.github.einjerjar.mc.widgets2;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,7 +36,7 @@ public class EToggleButton extends EButton2<EToggleButton> implements EValueCont
     }
 
     @Override
-    protected void onRenderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void onRenderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.drawCenteredString(
                 font,
                 Component.literal("").append(text).append(": ").append(Boolean.TRUE.equals(value()) ? "ON" : "OFF"),

@@ -1,12 +1,14 @@
 package com.github.einjerjar.mc.keymap.client.gui.widgets;
 
 import com.github.einjerjar.mc.keymap.config.KeymapConfig;
+import com.github.einjerjar.mc.keymap.keys.KeyCodes;
 import com.github.einjerjar.mc.keymap.keys.extrakeybind.KeymapRegistry;
 import com.github.einjerjar.mc.keymap.keys.layout.KeyData;
 import com.github.einjerjar.mc.keymap.keys.sources.KeymappingNotifier;
 import com.github.einjerjar.mc.keymap.keys.wrappers.keys.KeyHolder;
 import com.github.einjerjar.mc.keymap.utils.Utils;
 import com.github.einjerjar.mc.widgets.EWidget;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import com.github.einjerjar.mc.widgets.utils.ColorGroups;
 import com.github.einjerjar.mc.widgets.utils.ColorSet;
 import com.github.einjerjar.mc.widgets.utils.Styles;
@@ -15,7 +17,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,6 +25,10 @@ import java.util.List;
 
 @Accessors(fluent = true, chain = true)
 public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingRegistrySubscriber {
+    // Button numbering starts at zero on GLFW and one on SDL.
+    private static final int FIRST_EXTRA_BUTTON = InputConstants.MOUSE_BUTTON_LEFT + 3;
+    private static final int LAST_EXTRA_BUTTON = InputConstants.MOUSE_BUTTON_LEFT + 7;
+
     @Getter
     protected KeyData key;
 
@@ -51,28 +56,32 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
     protected void _init(KeyData key) {
         this.key = key;
         this.text = Component.literal(key.name());
-        this.mcKey = getMCKey(key);
+        this.mcKey = isNormal() ? getMCKey(key) : InputConstants.UNKNOWN;
         this.tooltips = new ArrayList<>();
         this.tooltips.add(mcKey.getDisplayName());
         if (key.code() == -2) {
             this.allowRightClick = true;
-            for (int i = 0; i < 10; i++) {
-                KeymappingNotifier.subscribe(i, this);
+            for (int i = FIRST_EXTRA_BUTTON; i <= LAST_EXTRA_BUTTON; i++) {
+                KeymappingNotifier.subscribe(KeymappingNotifier.index(i, true), this);
             }
         } else {
-            KeymappingNotifier.subscribe(key.code(), this);
+            KeymappingNotifier.subscribe(notificationIndex(), this);
         }
         updateTooltips();
     }
 
     public void destroy() {
         if (key.code() == -2) {
-            for (int i = 0; i < 10; i++) {
-                KeymappingNotifier.unsubscribe(i, this);
+            for (int i = FIRST_EXTRA_BUTTON; i <= LAST_EXTRA_BUTTON; i++) {
+                KeymappingNotifier.unsubscribe(KeymappingNotifier.index(i, true), this);
             }
         } else {
-            KeymappingNotifier.unsubscribe(key.code(), this);
+            KeymappingNotifier.unsubscribe(notificationIndex(), this);
         }
+    }
+
+    private int notificationIndex() {
+        return KeymappingNotifier.index(key.code(), key.mouse());
     }
 
     public boolean isNormal() {
@@ -82,13 +91,10 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
     public boolean updateTooltipForOtherMouseKeys() {
         tooltips.add(Component.literal(text.getString()).withStyle(Styles.header()));
         List<Component> boundKeys = new ArrayList<>();
-        // 10 mouse keys
-        for (int i = 0; i < 10; i++) {
-            if (KeymappingNotifier.keys().containsKey(i)) {
-                for (KeyHolder k : KeymappingNotifier.keys().get(i)) {
-                    boundKeys.add(Component.literal(
-                            String.format("[%s] %s", i, k.getTranslatedName().getString())));
-                }
+        var bindings = KeymappingNotifier.keys();
+        for (int i = FIRST_EXTRA_BUTTON; i <= LAST_EXTRA_BUTTON; i++) {
+            for (KeyHolder k : bindings.get(KeymappingNotifier.index(i, true))) {
+                boundKeys.add(Component.literal(String.format("[%s] %s", i, k.getTranslatedName().getString())));
             }
         }
         int size = boundKeys.size();
@@ -129,29 +135,22 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
                 .withStyle(Styles.yellow())
                 .append(Component.literal(mcKey.getDisplayName().getString()).withStyle(Styles.headerBold())));
 
-        hasComplex = KeymapRegistry.containsKey(key.code());
-        if (KeymappingNotifier.keys().containsKey(key.code())) {
-            List<KeyHolder> holders = List.copyOf(KeymappingNotifier.keys().get(key.code()));
-
-            int size = holders.size();
-            switch (size) {
-                case 0 -> color(ColorGroups.WHITE);
-                case 1 -> color(ColorGroups.GREEN);
-                default -> color(ColorGroups.RED);
+        hasComplex = KeymapRegistry.containsKey(key.code(), key.mouse());
+        var holders = KeymappingNotifier.keys().get(notificationIndex());
+        color(switch (holders.size()) {
+            case 0 -> ColorGroups.WHITE;
+            case 1 -> ColorGroups.GREEN;
+            default -> ColorGroups.RED;
+        });
+        if (!holders.isEmpty()) {
+            tooltips.add(Component.literal(Utils.SEPARATOR).withStyle(Styles.muted()));
+            for (KeyHolder holder : holders) {
+                tooltips.add(holder.getTranslatedName());
             }
-
-            if (size > 0) {
-                tooltips.add(Component.literal(Utils.SEPARATOR).withStyle(Styles.muted()));
-                for (KeyHolder k : holders) {
-                    tooltips.add(k.getTranslatedName());
-                }
-            }
-        } else {
-            color(ColorGroups.WHITE);
         }
 
         if (hasComplex) {
-            List<KeyMapping> m = KeymapRegistry.getMappings(key.code());
+            List<KeyMapping> m = KeymapRegistry.getMappings(key.code(), key.mouse());
             if (m.isEmpty() && tooltips.size() == 1)
                 tooltips.add(Component.literal(Utils.SEPARATOR).withStyle(Styles.muted()));
             for (KeyMapping km : m) {
@@ -171,8 +170,7 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
     }
 
     protected InputConstants.Key getMCKey(KeyData key) {
-        if (key.mouse()) return InputConstants.Type.MOUSE.getOrCreate(key.code());
-        return InputConstants.Type.KEYSYM.getOrCreate(key.code());
+        return KeyCodes.key(key.code(), key.mouse());
     }
 
     @Override
@@ -192,7 +190,7 @@ public class KeyWidget extends EWidget implements KeymappingNotifier.KeybindingR
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         ColorSet colors = colorVariant();
         drawBg(guiGraphics, colors.bg());
         if (hasComplex) {

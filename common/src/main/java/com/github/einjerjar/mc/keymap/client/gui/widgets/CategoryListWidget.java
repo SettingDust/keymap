@@ -4,11 +4,11 @@ import com.github.einjerjar.mc.keymap.config.KeymapConfig;
 import com.github.einjerjar.mc.keymap.keys.wrappers.categories.CategoryHolder;
 import com.github.einjerjar.mc.keymap.utils.Utils;
 import com.github.einjerjar.mc.widgets.EList;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import com.github.einjerjar.mc.widgets.utils.Rect;
 import com.github.einjerjar.mc.widgets.utils.Styles;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,8 +59,8 @@ public class CategoryListWidget extends EList<CategoryListWidget.CategoryListEnt
         }
 
         @Override
-        public void renderWidget(@NotNull GuiGraphics guiGraphics, Rect r, float partialTick) {
-            String trimmed = font.substrByWidth(keyString, r.w()).getString();
+        public void renderWidget(@NotNull WidgetGraphics guiGraphics, Rect r, float partialTick) {
+            String trimmed = font.plainSubstrByWidth(keyString.getString(), r.w());
             guiGraphics.drawString(font, trimmed, r.x(), r.y(), getVariant().text());
         }
     }

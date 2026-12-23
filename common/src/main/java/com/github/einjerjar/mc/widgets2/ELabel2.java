@@ -4,7 +4,7 @@ import com.github.einjerjar.mc.widgets.utils.Point;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.client.gui.GuiGraphics;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,7 +24,7 @@ public class ELabel2 extends EWidget2 {
     }
 
     @Override
-    protected void onRenderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void onRenderWidget(@NotNull WidgetGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int y = (centered.y() ? center().y() - font.lineHeight / 2 : rect().top()) + 1;
         int lColor = tColor();
 

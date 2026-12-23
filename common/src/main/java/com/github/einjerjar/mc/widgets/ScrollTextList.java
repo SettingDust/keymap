@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.NotNull;
 
 @Accessors(fluent = true)
@@ -73,7 +72,7 @@ public class ScrollTextList extends EList<ScrollTextList.ScrollTextEntry> {
         }
 
         @Override
-        public void renderWidget(@NotNull GuiGraphics guiGraphics, Rect r, float partialTick) {
+        public void renderWidget(@NotNull WidgetGraphics guiGraphics, Rect r, float partialTick) {
             guiGraphics.drawString(font, text, r.left(), r.top(), getVariant().text());
         }
     }

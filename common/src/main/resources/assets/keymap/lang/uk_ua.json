@@ -1,5 +1,6 @@
 {
   "keymap.keyCat": "Розкладка",
+  "key.category.keymap.main": "Розкладка",
   "keymap.keyOpenKeymap": "Відкрити екран розкладки",
   "keymap.scrMain": "Розкладка",
   "keymap.scrSettings": "Налаштування розкладки",

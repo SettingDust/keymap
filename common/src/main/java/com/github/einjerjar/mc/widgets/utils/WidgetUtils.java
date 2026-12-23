@@ -1,12 +1,5 @@
 package com.github.einjerjar.mc.widgets.utils;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.GameRenderer;
-
 public class WidgetUtils {
     private WidgetUtils() {}
 
@@ -16,36 +9,6 @@ public class WidgetUtils {
 
     public static int clamp(int x, int min, int max) {
         return Math.max(Math.min(x, max), min);
-    }
-
-    public static void drawQuad(
-            Tesselator ts,
-            BufferBuilder bb,
-            int left,
-            int right,
-            int top,
-            int bottom,
-            int color,
-            boolean initAndBuild) {
-        if (initAndBuild) {
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        }
-
-        SColor lColor = new SColor(color);
-        int a = lColor.a;
-        int r = lColor.r;
-        int g = lColor.g;
-        int b = lColor.b;
-
-        bb.vertex(left, bottom, 0.0D).color(r, g, b, a).endVertex();
-        bb.vertex(right, bottom, 0.0D).color(r, g, b, a).endVertex();
-        bb.vertex(right, top, 0.0D).color(r, g, b, a).endVertex();
-        bb.vertex(left, top, 0.0D).color(r, g, b, a).endVertex();
-
-        if (initAndBuild) {
-            ts.end();
-        }
     }
 
     public static class SColor {

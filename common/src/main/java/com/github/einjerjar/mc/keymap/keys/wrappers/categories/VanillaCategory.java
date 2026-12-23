@@ -19,7 +19,16 @@ public class VanillaCategory implements CategoryHolder {
             "key.categories.gameplay",
             "key.categories.ui",
             "key.categories.inventory",
-            "key.categories.creative");
+            "key.categories.creative",
+            "key.categories.spectator",
+            "key.category.minecraft.movement",
+            "key.category.minecraft.misc",
+            "key.category.minecraft.multiplayer",
+            "key.category.minecraft.gameplay",
+            "key.category.minecraft.inventory",
+            "key.category.minecraft.creative",
+            "key.category.minecraft.spectator",
+            "key.category.minecraft.debug");
 
     /**
      * The specific vanilla category this object references

@@ -1,5 +1,7 @@
 package com.github.einjerjar.mc.keymap.keys.wrappers.keys;
 
+import com.github.einjerjar.mc.keymap.keys.KeyCodes;
+import com.github.einjerjar.mc.keymap.keys.KeyMappingCompat;
 import com.github.einjerjar.mc.keymap.keys.extrakeybind.KeyComboData;
 import com.github.einjerjar.mc.keymap.keys.extrakeybind.KeymapRegistry;
 import com.github.einjerjar.mc.keymap.keys.wrappers.categories.VanillaCategory;
@@ -51,7 +53,7 @@ public class VanillaKeymap implements KeyHolder {
     public VanillaKeymap(KeyMapping map) {
         this.map = map;
         this.translatedName = Component.translatable(map.getName());
-        updateProps(map.key);
+        updateProps(KeyMappingCompat.key(map));
     }
 
     @Override
@@ -66,7 +68,12 @@ public class VanillaKeymap implements KeyHolder {
 
     @Override
     public Integer getKeyHash() {
-        return Objects.hash(map.key.getValue());
+        return Objects.hash(getSingleCode(), isMouse());
+    }
+
+    @Override
+    public boolean isMouse() {
+        return KeyMappingCompat.key(map).getType() == InputConstants.Type.MOUSE;
     }
 
     @Override
@@ -86,7 +93,7 @@ public class VanillaKeymap implements KeyHolder {
 
     @Override
     public String getCategory() {
-        return map.getCategory();
+        return KeyMappingCompat.category(map);
     }
 
     @Override
@@ -96,7 +103,7 @@ public class VanillaKeymap implements KeyHolder {
 
     @Override
     public String getTranslatableKey() {
-        return map.key.getName();
+        return KeyMappingCompat.key(map).getName();
     }
 
     @Override
@@ -112,10 +119,9 @@ public class VanillaKeymap implements KeyHolder {
     @Override
     public boolean setKey(List<Integer> keys, boolean mouse) {
         if (keys == null || keys.isEmpty()) return false;
-        InputConstants.Type type = mouse ? InputConstants.Type.MOUSE : InputConstants.Type.KEYSYM;
-        InputConstants.Key key = type.getOrCreate(keys.get(0));
+        InputConstants.Key key = KeyCodes.key(keys.get(0), mouse);
         updateProps(key);
-        Minecraft.getInstance().options.setKey(map, key);
+        Minecraft.getInstance().options.save();
         KeyMapping.resetMapping();
         return true;
     }
@@ -135,7 +141,7 @@ public class VanillaKeymap implements KeyHolder {
 
     @Override
     public boolean isAssigned() {
-        return map.key.getValue() != -1 || KeymapRegistry.contains(map);
+        return !map.isUnbound() || KeymapRegistry.contains(map);
     }
 
     /**
@@ -186,7 +192,7 @@ public class VanillaKeymap implements KeyHolder {
     public void updateProps(InputConstants.Key key) {
         map.setKey(key);
         codes.clear();
-        codes.add(key.getValue());
+        codes.add(key.equals(InputConstants.UNKNOWN) ? -1 : key.getValue());
 
         if (KeymapRegistry.bindMap().containsKey(map)) {
             KeyComboData k = KeymapRegistry.bindMap().get(map);

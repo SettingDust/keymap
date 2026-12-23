@@ -5,7 +5,6 @@ import com.github.einjerjar.mc.widgets.utils.Point;
 import com.github.einjerjar.mc.widgets2.ELabel2;
 import com.github.einjerjar.mc.widgets2.ELineToggleButton;
 import com.github.einjerjar.mc.widgets2.EScreen2;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -104,16 +103,6 @@ public class ConfigScreen extends EScreen2 {
         children.add(toggleDebug);
         children.add(toggleDebug2);
         children.add(toggleMad);
-    }
-
-    @Override
-    protected void preRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.preRender(guiGraphics, mouseX, mouseY, partialTick);
-    }
-
-    @Override
-    protected void postRender(GuiGraphics poseStack, int mouseX, int mouseY, float partialTick) {
-        // postRender
     }
 
     @Override

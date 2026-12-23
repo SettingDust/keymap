@@ -19,6 +19,10 @@ public interface KeyHolder {
      */
     Integer getSingleCode();
 
+    default boolean isMouse() {
+        return false;
+    }
+
     /**
      * @return The hash of the keys, should prolly remove
      */

@@ -1,5 +1,6 @@
 {
   "keymap.keyCat": "Keymap",
+  "key.category.keymap.main": "Keymap",
   "keymap.keyOpenKeymap": "Open Keymap Screen",
   "keymap.scrMain": "Keymap",
   "keymap.scrSettings": "Keymap Settings",

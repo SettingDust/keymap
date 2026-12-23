@@ -10,6 +10,7 @@ import com.github.einjerjar.mc.keymap.keys.wrappers.keys.KeyHolder;
 import com.github.einjerjar.mc.keymap.keys.wrappers.keys.VanillaKeymap;
 import com.github.einjerjar.mc.keymap.utils.Utils;
 import com.github.einjerjar.mc.widgets.EList;
+import com.github.einjerjar.mc.widgets.WidgetGraphics;
 import com.github.einjerjar.mc.widgets.utils.Rect;
 import com.github.einjerjar.mc.widgets.utils.Styles;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -17,7 +18,6 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -77,7 +77,7 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
     protected void setSelected(KeymapListEntry i, boolean selected) {
         if (i != null) {
             i.selected(selected);
-            KeymappingNotifier.notifySubscriber(i.map.getSingleCode(), selected);
+            KeymappingNotifier.notifySubscriber(KeymappingNotifier.index(i.map.getSingleCode(), i.map.isMouse()), selected);
         }
     }
 
@@ -128,14 +128,16 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
 
         int code = kd.keyCode();
 
-        if (code == InputConstants.KEY_ESCAPE) {
+        if (kd.keyType() == KeyType.KEYBOARD && code == InputConstants.KEY_ESCAPE) {
             code = -1;
         }
 
         Keymap.logger().warn(code);
 
-        KeymappingNotifier.updateKey(vk.getCode().get(0), code, vk);
-        vk.setKey(List.of(code), kd.keyType() == KeyType.MOUSE);
+        boolean mouse = kd.keyType() == KeyType.MOUSE;
+        KeymappingNotifier.updateKey(
+                KeymappingNotifier.index(vk.getSingleCode(), vk.isMouse()), KeymappingNotifier.index(code, mouse), vk);
+        vk.setKey(List.of(code), mouse);
         item.updateTooltips();
         item.selected(false);
 
@@ -152,25 +154,29 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
         Keymap.logger().warn(kd);
 
         if (!(item != null && item.map instanceof VanillaKeymap vk)) return false;
-        int lastCode = vk.getSingleCode();
-        int newCode = kd.keyCode() == InputConstants.KEY_ESCAPE ? -1 : kd.keyCode();
+        int lastIndex = KeymappingNotifier.index(vk.getSingleCode(), vk.isMouse());
+        boolean mouse = kd.keyType() == KeyType.MOUSE;
+        int newCode = !mouse && kd.keyCode() == InputConstants.KEY_ESCAPE ? -1 : kd.keyCode();
+        int newIndex = KeymappingNotifier.index(newCode, mouse);
 
-        int ko = KeymappingNotifier.keyOf(vk);
-        int kk = ko;
-        KeyComboData kl = KeymapRegistry.bindMap().get(vk.map());
-        if (kl != null) kk = kl.keyCode();
+        int previousIndex = KeymappingNotifier.keyOf(vk);
+        if (previousIndex == -99) previousIndex = lastIndex;
+        KeyComboData previousCombo = KeymapRegistry.bindMap().get(vk.map());
 
         if (kd.onlyKey()) {
             KeymapRegistry.remove(vk.map());
-            KeymappingNotifier.updateKey(lastCode, newCode, vk);
-            vk.setKey(List.of(newCode), kd.keyType() == KeyType.MOUSE);
+            KeymappingNotifier.updateKey(previousIndex, newIndex, vk);
+            vk.setKey(List.of(newCode), mouse);
         } else {
-            setComplexKey(kd, vk, lastCode, ko);
+            setComplexKey(kd, vk, previousIndex);
         }
 
-        KeymappingNotifier.notifySubscriber(ko, false);
-        KeymappingNotifier.notifySubscriber(kk, false);
-        KeymappingNotifier.notifySubscriber(newCode, false);
+        KeymappingNotifier.notifySubscriber(previousIndex, false);
+        if (previousCombo != null) {
+            KeymappingNotifier.notifySubscriber(
+                    KeymappingNotifier.index(previousCombo.keyCode(), previousCombo.keyType() == KeyType.MOUSE), false);
+        }
+        KeymappingNotifier.notifySubscriber(newIndex, false);
 
         item.updateTooltips();
         item.selected(false);
@@ -181,7 +187,7 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
         return true;
     }
 
-    private void setComplexKey(KeyComboData kd, VanillaKeymap vk, int lastCode, int ko) {
+    private void setComplexKey(KeyComboData kd, VanillaKeymap vk, int previousIndex) {
         Keymap.logger().error(2);
         // FIXME: messy code
         KeyMapping vItem = null;
@@ -190,7 +196,7 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
         }
         KeymapRegistry.put(vk.map(), kd);
 
-        KeymappingNotifier.updateKey(ko == -99 ? lastCode : ko, -1, vk);
+        KeymappingNotifier.updateKey(previousIndex, -1, vk);
         vk.setKey(List.of(-1), false);
 
         // when moving combo to another key, the last owner of the combo needs to get updated too
@@ -272,8 +278,8 @@ public class KeymapListWidget extends EList<KeymapListWidget.KeymapListEntry> {
         }
 
         @Override
-        public void renderWidget(@NotNull GuiGraphics guiGraphics, Rect r, float partialTick) {
-            String trimmed = font.substrByWidth(keyString, r.w() - charW()).getString();
+        public void renderWidget(@NotNull WidgetGraphics guiGraphics, Rect r, float partialTick) {
+            String trimmed = font.plainSubstrByWidth(keyString.getString(), r.w() - charW());
             guiGraphics.drawString(
                     font,
                     map.isAssigned() ? CHAR_ASSIGNED : CHAR_UNASSIGNED,
