@@ -134,7 +134,7 @@ fun Release.adapters() = listOf(
     when {
         legacy -> "widget-120"
         java == 21 -> "widget-121"
-        game == "26.4.1" -> "widget-frame"
+        game == "26.4" || game == "26.4.1" -> "widget-frame"
         else -> "widget-extract"
     },
     when {
@@ -162,7 +162,7 @@ cloche {
     common {}
     val fabrics = releases.map { row ->
         fabric("fabric:${row.suffix}") {
-            loaderVersion.set(if (row.game == "26.4.1") "0.20.1" else "0.19.2")
+            loaderVersion.set(if (row.game == "26.4" || row.game == "26.4.1") "0.20.1" else "0.19.2")
             includedClient()
             configureGame(row, "fabric")
             val keyModule = if (row.java == 25) "fabric-key-mapping-api-v1" else "fabric-key-binding-api-v1"

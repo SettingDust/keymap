@@ -1,3 +1,3 @@
-- Use one client JAR for Fabric and Forge on 1.20.1, and Fabric and NeoForge on supported versions from 1.21 through 26.4.1. Fabric requires Fabric API.
-- Search and filter bindings beside a resizable keyboard, number pad and eight mouse buttons.
-- Customize keycap artwork with resource packs.
+- Added Minecraft 26.4.1 support on Fabric and NeoForge while keeping 26.4 support in the same client JAR.
+- On Fabric for 26.4 and 26.4.1, use Fabric Loader 0.20.1 or newer and Fabric API for your Minecraft version.
+- Fixed the missing clear-search button label in English, Simplified Chinese and Ukrainian.
