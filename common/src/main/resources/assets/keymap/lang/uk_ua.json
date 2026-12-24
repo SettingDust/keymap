@@ -27,6 +27,7 @@
   "keymap.listCatAll": "Усі",
   "keymap.btnSave": "Зберегти",
   "keymap.btnCancel": "Скасувати",
+  "keymap.btnClearSearch": "×",
   "keymap.btnReset": "Скинути",
   "keymap.btnResetTip": "Скинути поточний вибраний елемент до значення 'за замовчуванням'.",
   "keymap.btnResetAll": "Скинути всі",

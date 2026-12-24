@@ -81,6 +81,9 @@ fun MinecraftTarget.configureGame(row: Release, platform: String) {
         configurations.named(sourceSet.compileClasspathConfigurationName) {
             attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, row.java)
         }
+        configurations.named(sourceSet.runtimeClasspathConfigurationName) {
+            attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, row.java)
+        }
     }
     val prefix = "com.github.einjerjar.mc" + if (platform == "fabric") "" else ".${row.id}"
     val config = layout.buildDirectory.file("generated/mixins/keymap.$platform.${row.id}.json")
@@ -131,7 +134,7 @@ fun Release.adapters() = listOf(
     when {
         legacy -> "widget-120"
         java == 21 -> "widget-121"
-        game == "26.4" -> "widget-frame"
+        game == "26.4.1" -> "widget-frame"
         else -> "widget-extract"
     },
     when {
@@ -159,7 +162,7 @@ cloche {
     common {}
     val fabrics = releases.map { row ->
         fabric("fabric:${row.suffix}") {
-            loaderVersion.set("0.19.2")
+            loaderVersion.set(if (row.game == "26.4.1") "0.20.1" else "0.19.2")
             includedClient()
             configureGame(row, "fabric")
             val keyModule = if (row.java == 25) "fabric-key-mapping-api-v1" else "fabric-key-binding-api-v1"

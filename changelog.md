@@ -1,3 +1,3 @@
-- Use one client JAR for Fabric and Forge on 1.20.1, and Fabric and NeoForge on supported versions from 1.21 through 26.4. Fabric requires Fabric API.
+- Use one client JAR for Fabric and Forge on 1.20.1, and Fabric and NeoForge on supported versions from 1.21 through 26.4.1. Fabric requires Fabric API.
 - Search and filter bindings beside a resizable keyboard, number pad and eight mouse buttons.
 - Customize keycap artwork with resource packs.

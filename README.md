@@ -19,7 +19,7 @@ Install **one** keymap JAR on the client. Fabric also needs Fabric API. Mod Menu
 | --- | --- | --- |
 | 1.20.1 | Forge 47 or Fabric | 17 |
 | 1.21 through 1.21.11 | NeoForge or Fabric | 21 |
-| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 | NeoForge or Fabric | 25 |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4.1 | NeoForge or Fabric | 25 |
 
 Build with JDK 25 and `./gradlew check releaseJar finalSourcesJar`. The installable JAR goes to `build/release/`. Use `./gradlew tasks --all` to list individual client and compile tasks.
 

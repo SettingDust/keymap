@@ -18,7 +18,7 @@ Install one JAR in your client’s `mods` folder. Servers do not need the mod.
 
 - **Minecraft 1.20.1** — Fabric or Forge
 - **Minecraft 1.21–1.21.11** — Fabric or NeoForge
-- **Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4** — Fabric or NeoForge
+- **Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4.1** — Fabric or NeoForge
 
 On Fabric, install **Fabric API** for your Minecraft version. Mod Menu is optional.
 
