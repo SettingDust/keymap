@@ -1,0 +1,91 @@
+name: Publish Keymap
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+', '[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+', '[0-9]+.[0-9]+.[0-9]+-alpha.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag
+        required: true
+        type: string
+      platform:
+        description: Upload only to the platform missing this version
+        type: choice
+        required: true
+        options: [modrinth, curseforge]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.release_tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.release_tag || github.ref_name }}
+      PLATFORM: ${{ inputs.platform || 'both' }}
+    steps:
+      - name: Check tag and credentials
+        id: release
+        env:
+          MR: ${{ env.PLATFORM != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
+          CF: ${{ env.PLATFORM != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^[0-9]+.[0-9]+.[0-9]+(-(alpha|beta).[0-9]+)?$ ]] || exit 1
+          echo "type=${BASH_REMATCH[2]:-release}" >> "$GITHUB_OUTPUT"
+          if [[ $PLATFORM != curseforge ]]; then : "${MR:?Missing MODRINTH_TOKEN}"; fi
+          if [[ $PLATFORM != modrinth ]]; then : "${CF:?Missing CURSEFORGE_TOKEN}"; fi
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/tags/{0}', inputs.release_tag) }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and verify the universal client JAR
+        id: build
+        run: |
+          set -euo pipefail
+          bash gradlew check releaseJar finalSourcesJar releaseMetadata "-Pversion=$TAG"
+          shopt -s nullglob
+          jars=(build/release/*.jar)
+          [[ ${#jars[@]} == 1 && ${jars[0]} == "build/release/keymap-$TAG.jar" ]]
+          unzip -tq "${jars[0]}"
+          test -s build/release-metadata/game-versions.txt
+          test -s changelog.md
+          echo "file=${jars[0]}" >> "$GITHUB_OUTPUT"
+          echo "games=$(tr ' ' ',' < build/release-metadata/game-versions.txt)" >> "$GITHUB_OUTPUT"
+          echo 'notes<<KEYMAP_CHANGELOG_END' >> "$GITHUB_OUTPUT"
+          cat changelog.md >> "$GITHUB_OUTPUT"
+          printf '\nKEYMAP_CHANGELOG_END\n' >> "$GITHUB_OUTPUT"
+
+      - name: Publish the same file to the selected platforms
+        uses: SettingDust/game-publish@64548f03cff4b5df50f997acfe0816ba0374a5ec
+        with:
+          rollback: false
+          modrinth-id: ${{ env.PLATFORM != 'curseforge' && 'B5uMasrz' || '' }}
+          modrinth-token: ${{ env.PLATFORM != 'curseforge' && secrets.MODRINTH_TOKEN || '' }}
+          curseforge-id: ${{ env.PLATFORM != 'modrinth' && '1899745' || '' }}
+          curseforge-token: ${{ env.PLATFORM != 'modrinth' && secrets.CURSEFORGE_TOKEN || '' }}
+          version: ${{ env.TAG }}
+          version-type: ${{ steps.release.outputs.type }}
+          changelog: ${{ steps.build.outputs.notes }}
+          files: ${{ steps.build.outputs.file }}
+          environment: client
+          loaders: fabric,forge,neoforge
+          game-versions: ${{ steps.build.outputs.games }}
+          game-version-filter: releases
+          java: '17,21,25'

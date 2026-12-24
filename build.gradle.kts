@@ -256,19 +256,32 @@ tasks.register<Sync>("releaseJar") {
     into(layout.buildDirectory.dir("release"))
 }
 
+tasks.register("releaseMetadata") {
+    group = "publishing"
+    val games = releases.joinToString(" ") { it.game }
+    val output = layout.buildDirectory.file("release-metadata/game-versions.txt")
+    inputs.property("games", games)
+    outputs.file(output)
+    doLast {
+        output.get().asFile.writeText(games)
+    }
+}
+
 publishMods {
     file.set(tasks.named<Jar>("finalJar").flatMap { it.archiveFile })
     type.set(me.modmuss50.mpp.ReleaseType.of(project.version.toString().substringAfter('-', "stable").substringBefore('.')))
     modLoaders.addAll("fabric", "forge", "neoforge")
-    changelog.set(providers.gradleProperty("changelog").orElse("Keymap ${project.version}"))
+    changelog.set(providers.gradleProperty("changelog").orElse(
+        providers.fileContents(layout.projectDirectory.file("changelog.md")).asText
+    ))
     modrinth {
-        projectId.set("VelJhbUE")
+        projectId.set("B5uMasrz")
         accessToken.set(providers.environmentVariable("MODRINTH_TOKEN"))
         minecraftVersions.addAll(releases.map { it.game })
         environment.set(me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment.CLIENT_ONLY)
     }
     curseforge {
-        projectId.set("654485")
+        projectId.set("1899745")
         accessToken.set(providers.environmentVariable("CURSEFORGE_TOKEN"))
         minecraftVersions.addAll(releases.map { it.game })
         client.set(true)
