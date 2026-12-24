@@ -73,6 +73,9 @@ fun MinecraftTarget.configureGame(row: Release, platform: String) {
     }
     sourceSet.resources.srcDir("common/src/main/resources")
     sourceSet.resources.srcDir(layoutIndex)
+    if (platform == "fabric") {
+        tasks.named<Jar>(sourceSet.jarTaskName) { from("LICENSE", "NOTICE") }
+    }
     if (platform == "neoforge") {
         // Resolve the game libraries for their runtime JDK independently of our bytecode.
         configurations.named(sourceSet.compileClasspathConfigurationName) {
@@ -149,7 +152,7 @@ cloche {
         modId.set("keymap")
         name.set("keymap")
         author("Einjerjar")
-        license.set("ISC")
+        license.set("Apache-2.0")
         icon.set("assets/keymap/icon.png")
         description.set("Visual key mapping and keyboard layouts")
     }
@@ -228,7 +231,10 @@ configurations.configureEach {
     }
 }
 
+tasks.named<Jar>("finalJar") { from("LICENSE", "NOTICE") }
+
 tasks.named<Jar>("finalSourcesJar") {
+    from("LICENSE", "NOTICE")
     // Alternative implementations have identical binary names. Preserve their source roots.
     eachFile {
         val source = file.invariantSeparatorsPath

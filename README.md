@@ -25,9 +25,13 @@ Build with JDK 25 and `./gradlew check releaseJar finalSourcesJar`. The installa
 
 The version table in `buildSrc/src/main/kotlin/keymap/Releases.kt` pins dependencies. Shared code lives in `common`, loader entry points in `fabric`, `forge` and `neoforge`, and API-specific implementations in `src/compat`. Each target selects one implementation per API change. Fabric loads a nested JAR for its Minecraft version. NeoForge selects a versioned package at startup and gates its Mixins by the same version.
 
+### License
+
+Dust's Keymap is distributed under the [Apache License 2.0](LICENSE). The original Keymap code retains its ISC license. See [NOTICE](NOTICE) for the original terms and artwork credits.
+
 ### Publishing
 
-Set `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` in GitHub Actions secrets. Update `changelog.md` before tagging. Push a tag such as `0.9.0-beta.1`, `0.9.0-alpha.1` or `0.9.0` to publish to both platforms. The tag supplies the Gradle version. Branch pushes do not publish.
+Set `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` in GitHub Actions secrets. Update `changelog.md` before tagging. Push a tag such as `0.11.0` (stable), `0.12.0-alpha.1` or `0.12.0-beta.1` to publish to both platforms. The tag supplies the Gradle version. Branch pushes do not publish.
 
 The workflow uploads the same client JAR from `build/release/` to Modrinth and CurseForge. `releaseMetadata` reads supported Minecraft versions from the build matrix. Fabric requires Fabric API. Forge is for 1.20.1 only and NeoForge is for the newer listed versions.
 
